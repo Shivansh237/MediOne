@@ -1,4 +1,5 @@
 *.bundle
 
-# Legacy root web folder after reorganization into Pixll/
-web/
+# Old top-level web folder from before the move into Pixll/.
+# The leading slash matters: plain "web/" would also hide Pixll/web.
+/web/

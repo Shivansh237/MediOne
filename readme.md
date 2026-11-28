@@ -115,7 +115,17 @@ npm test
 
 The tests need a database called `medione_test` (or set `TEST_DATABASE_URL`). They cover sign-in and sessions, caregiver access rules, medicines, dose logging and offline sync, missed doses, and the full AI draft → approve flow with Gemini mocked.
 
-## Build the Android app
+## Get the Android app
+
+**Easiest, no Android Studio needed:** GitHub builds the APK on every push to `main` that touches the app.
+
+1. Open the repo's **Actions** tab, then **Android APK**, then the latest green run.
+2. Under **Artifacts**, download **MediOne-android** and unzip it to get `MediOne.apk`.
+3. Send it to an Android phone (Android 8 or newer) and tap it to install. Allow installing from that app when Android asks.
+
+To build it again without changing code: **Actions → Android APK → Run workflow**.
+
+### Build it yourself in Android Studio
 
 1. Deploy the backend first (below). The phone needs an `https://` address.
 2. Create `Pixll/web/FRONTEND/.env` with `VITE_API_URL=https://your-app.onrender.com`.

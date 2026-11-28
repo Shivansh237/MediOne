@@ -1,0 +1,63 @@
+# Builds the MediOne Android app (a debug APK) on GitHub's servers, so nobody
+# needs Android Studio to get it onto a phone.
+# Download it from: Actions -> "Android APK" -> latest run -> Artifacts.
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Pixll/web/FRONTEND/**'
+      - 'Pixll/web/android/**'
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # The phone app talks to the live server. Set a repository variable
+      # called VITE_API_URL to point it somewhere else.
+      VITE_API_URL: ${{ vars.VITE_API_URL || 'https://medione-v5fy.onrender.com' }}
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Pixll/web/FRONTEND/package-lock.json
+
+      # Capacitor 8 builds with Java 21.
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Build the web app
+        working-directory: Pixll/web/FRONTEND
+        run: |
+          npm ci
+          npm run build
+
+      - name: Copy it into the Android project
+        working-directory: Pixll/web/FRONTEND
+        run: npx cap sync android
+
+      - name: Build the APK
+        working-directory: Pixll/web/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Name the file
+        run: cp Pixll/web/android/app/build/outputs/apk/debug/app-debug.apk MediOne.apk
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: MediOne-android
+          path: MediOne.apk
+          retention-days: 30
