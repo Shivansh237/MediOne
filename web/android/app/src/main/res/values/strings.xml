@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Medicine Companion</string>
-    <string name="title_activity_main">Medicine Companion</string>
+    <string name="app_name">MediOne</string>
+    <string name="title_activity_main">MediOne</string>
     <string name="package_name">com.team.medicinecompanion</string>
     <string name="custom_url_scheme">com.team.medicinecompanion</string>
 </resources>

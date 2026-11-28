@@ -1,5 +1,14 @@
 {
   "appId": "com.team.medicinecompanion",
-  "appName": "Medicine Companion",
-  "webDir": "dist"
+  "appName": "MediOne",
+  "webDir": "dist",
+  "android": {
+    "path": "../android"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_medione",
+      "iconColor": "#E8B931"
+    }
+  }
 }
