@@ -1,6 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 
 [data-theme="dark"] {
+  color-scheme: dark;
   --bg: #17120f;
   --surface: #211914;
   --surface-hover: #2d2119;
@@ -12,6 +13,10 @@
   --border: #3a2c22;
 
   --accent: #f4c542;
+  --accent-text: #f4c542;
+  --good: #6fcf97;
+  --bad: #ff8a80;
+  --warn: #ffd873;
   --accent-soft: #ffe29a;
   --gradient: linear-gradient(135deg, #e9b936, #f7d66b);
 
@@ -19,6 +24,7 @@
 }
 
 [data-theme="light"] {
+  color-scheme: light;
   --bg: #fffdf8;
   --surface: #ffffff;
   --surface-hover: #fff9e9;
@@ -30,6 +36,10 @@
   --border: #eee5d6;
 
   --accent: #e4ae18;
+  --accent-text: #7a5000;
+  --good: #1f6b45;
+  --bad: #b42318;
+  --warn: #7a4100;
   --accent-soft: #f5d773;
   --gradient: linear-gradient(135deg, #f3c632, #ffe78d);
 
@@ -48,6 +58,8 @@ html {
 
 body {
   font-family: 'DM Sans', sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
   background: var(--bg);
   color: var(--text);
 

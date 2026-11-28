@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { HeartPulse } from 'lucide-react';
 
@@ -21,12 +21,9 @@ export default function LoginPage() {
     try {
       const role = await login(email, password);
       if (next) return navigate(next, { replace: true });
-      navigate(
-        role === 'ELDER' ? '/elder/today' : '/caregiver/dashboard',
-        { replace: true }
-      );
+      navigate(role === 'ELDER' ? '/elder/today' : '/caregiver/dashboard', { replace: true });
     } catch (err) {
-      setError(err?.message || 'Invalid email or password.');
+      setError(err?.offline ? "You're offline. Connect to the internet to sign in." : err?.message || 'Invalid email or password.');
     } finally {
       setLoading(false);
     }
@@ -37,9 +34,9 @@ export default function LoginPage() {
       <div className="login-card">
         <div className="login-brand">
           <HeartPulse size={28} />
-          <h1>Medicine Companion</h1>
+          <h1>MediOne</h1>
         </div>
-        <p className="muted-text">Sign in to manage your medications</p>
+        <p className="muted-text">Your medicines, on time, every day.</p>
 
         <form onSubmit={handleSubmit} className="login-form">
           {error && (
@@ -74,6 +71,13 @@ export default function LoginPage() {
             {loading ? 'Signing in…' : 'Sign in'}
           </button>
         </form>
+
+        <p className="login-footer">
+          New here? <Link to="/register">Create an account</Link>
+        </p>
+        <p className="login-demo muted-text">
+          Demo: elder@medione.demo or caregiver@medione.demo
+        </p>
       </div>
     </div>
   );

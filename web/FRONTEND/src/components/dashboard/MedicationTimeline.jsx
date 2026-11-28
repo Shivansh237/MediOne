@@ -1,41 +1,54 @@
-import { Check, Clock3, Circle } from "lucide-react";
+import { Check, Clock3, AlertTriangle, MinusCircle } from "lucide-react";
+import StatusBadge from "../ui/StatusBadge";
+import { formatTime } from "../../utils/formatTime";
 
-function MedicationTimeline({ items }) {
-  const icons = {
-    done: Check,
-    upcoming: Clock3,
-    pending: Circle,
-  };
+const ICONS = { TAKEN: Check, PENDING: Clock3, MISSED: AlertTriangle, SKIPPED: MinusCircle };
+const CLASS = { TAKEN: "done", PENDING: "upcoming", MISSED: "missed", SKIPPED: "skipped" };
 
+function MedicationTimeline({ doses, onTaken, readOnly = false }) {
   return (
     <section className="dashboard-card timeline-card">
       <div className="card-heading">
         <div>
-          <p className="eyebrow">YOUR MEDICATIONS</p>
+          <p className="eyebrow">YOUR MEDICINES</p>
           <h3>Today's timeline</h3>
         </div>
       </div>
 
-      <div className="timeline">
-        {items.map((item, index) => {
-          const Icon = icons[item.status] || Circle;
+      {doses.length === 0 && <p className="muted-text">Nothing scheduled today.</p>}
+
+      <ol className="timeline">
+        {doses.map((dose) => {
+          const Icon = ICONS[dose.status] || Clock3;
+          const canMark = !readOnly && (dose.status === "PENDING" || dose.status === "MISSED");
+          const due = new Date(dose.scheduledForUtc) <= new Date(Date.now() + 60 * 60000);
 
           return (
-            <div className="timeline-item" key={`${item.time}-${index}`}>
-              <span className={`timeline-status ${item.status}`}>
+            <li className="timeline-item" key={dose.id}>
+              <span className={`timeline-status ${CLASS[dose.status]}`} aria-hidden="true">
                 <Icon size={16} />
               </span>
 
               <div className="timeline-details">
-                <strong>{item.name}</strong>
-                <p>{item.description}</p>
+                <strong>
+                  {dose.name} {dose.strength && <span className="strength">{dose.strength}</span>}
+                </strong>
+                <p>{dose.dose}</p>
+                <StatusBadge status={dose.status} />
               </div>
 
-              <span className="timeline-time">{item.time}</span>
-            </div>
+              <div className="timeline-side">
+                <span className="timeline-time">{formatTime(dose.time)}</span>
+                {canMark && due && (
+                  <button className="small-button" onClick={() => onTaken(dose)}>
+                    {dose.status === "MISSED" ? "I took it late" : "Mark taken"}
+                  </button>
+                )}
+              </div>
+            </li>
           );
         })}
-      </div>
+      </ol>
     </section>
   );
 }

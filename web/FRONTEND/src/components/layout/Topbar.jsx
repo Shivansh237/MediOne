@@ -1,17 +1,7 @@
-import { useLocation } from "react-router-dom";
-import { Bell } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
 import ThemeToggle from "./ThemeToggle";
 import { useAuth } from "../../context/AuthContext";
-
-const pageTitles = {
-  "/elder/today": "Dashboard",
-  "/elder/medicines": "Medicines",
-  "/elder/medicines/new": "Add Medicine",
-  "/elder/history": "Dose History",
-  "/elder/assistant": "AI Assistant",
-  "/caregiver/dashboard": "Caregiver Dashboard",
-  "/profile": "Your Profile",
-};
+import { pageTitles } from "./navItems";
 
 function Topbar() {
   const { pathname } = useLocation();
@@ -32,22 +22,20 @@ function Topbar() {
         .slice(0, 2)
     : "";
 
+  const title = pageTitles[pathname] || (pathname.endsWith("/edit") ? "Edit medicine" : "MediOne");
+
   return (
     <header className="topbar">
       <div className="topbar-heading">
-        <h2>{pageTitles[pathname] || "Medicine Companion"}</h2>
+        <h2>{title}</h2>
         <p>{today}</p>
       </div>
 
       <div className="topbar-actions">
         <ThemeToggle />
-
-        <button className="notification-button" aria-label="Notifications">
-          <Bell size={19} />
-          <span className="notification-dot" />
-        </button>
-
-        <div className="user-avatar">{initials}</div>
+        <Link to="/profile" className="user-avatar" aria-label="Your profile">
+          {initials}
+        </Link>
       </div>
     </header>
   );
