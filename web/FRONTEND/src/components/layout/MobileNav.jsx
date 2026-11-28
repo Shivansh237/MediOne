@@ -4,23 +4,33 @@ import {
   MessageCircle,
   CalendarDays,
   UserRound,
+  Clock,
 } from "lucide-react";
+import { useAuth } from "../../context/AuthContext";
 
-const navItems = [
-  { name: "Home", path: "/", icon: LayoutDashboard },
-  { name: "Assistant", path: "/assistant", icon: MessageCircle },
-  { name: "Schedule", path: "/schedule", icon: CalendarDays },
+const elderNav = [
+  { name: "Today", path: "/elder/today", icon: LayoutDashboard },
+  { name: "Medicines", path: "/elder/medicines", icon: CalendarDays },
+  { name: "History", path: "/elder/history", icon: Clock },
+  { name: "Profile", path: "/profile", icon: UserRound },
+];
+
+const caregiverNav = [
+  { name: "Dashboard", path: "/caregiver/dashboard", icon: LayoutDashboard },
   { name: "Profile", path: "/profile", icon: UserRound },
 ];
 
 function MobileNav() {
+  const { user } = useAuth();
+  const navItems = user?.role === "CAREGIVER" ? caregiverNav : elderNav;
+
   return (
     <nav className="mobile-nav">
       {navItems.map(({ name, path, icon: Icon }) => (
         <NavLink
           key={path}
           to={path}
-          end={path === "/"}
+          end
           className={({ isActive }) =>
             `mobile-nav-link ${isActive ? "active" : ""}`
           }

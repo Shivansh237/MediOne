@@ -12,6 +12,14 @@ dist
 dist-ssr
 *.local
 
+# Secrets — never commit
+.env
+.env.local
+.env.production
+google-services.json
+firebase-service-account*.json
+*.pem
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

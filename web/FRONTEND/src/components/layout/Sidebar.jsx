@@ -5,16 +5,27 @@ import {
   MessageCircle,
   CalendarDays,
   UserRound,
+  Clock,
 } from "lucide-react";
+import { useAuth } from "../../context/AuthContext";
 
-const navItems = [
-  { name: "Dashboard", path: "/", icon: LayoutDashboard },
-  { name: "AI Assistant", path: "/assistant", icon: MessageCircle },
-  { name: "Schedule", path: "/schedule", icon: CalendarDays },
+const elderNav = [
+  { name: "Today", path: "/elder/today", icon: LayoutDashboard },
+  { name: "Medicines", path: "/elder/medicines", icon: CalendarDays },
+  { name: "History", path: "/elder/history", icon: Clock },
+  { name: "AI Assistant", path: "/elder/assistant", icon: MessageCircle },
+  { name: "Profile", path: "/profile", icon: UserRound },
+];
+
+const caregiverNav = [
+  { name: "Dashboard", path: "/caregiver/dashboard", icon: LayoutDashboard },
   { name: "Profile", path: "/profile", icon: UserRound },
 ];
 
 function Sidebar() {
+  const { user } = useAuth();
+  const navItems = user?.role === "CAREGIVER" ? caregiverNav : elderNav;
+
   return (
     <aside className="sidebar">
       <div className="brand">
@@ -31,7 +42,7 @@ function Sidebar() {
           <NavLink
             key={path}
             to={path}
-            end={path === "/"}
+            end
             className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}
           >
             <Icon size={20} />
