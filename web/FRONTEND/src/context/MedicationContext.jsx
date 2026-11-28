@@ -4,21 +4,32 @@ import { medicationService } from '../services/medicationService';
 const MedicationContext = createContext(null);
 
 export function MedicationProvider({ children }) {
+  const [elders, setElders] = useState([]);
+  const [selectedElderId, setSelectedElderId] = useState(null);
   const [medications, setMedications] = useState([]);
   const [todayDoses, setTodayDoses] = useState([]);
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const loadData = useCallback(async () => {
+  const loadData = useCallback(async (elderIdOverride = null) => {
     try {
       setLoading(true);
       setError(null);
+      const allElders = await medicationService.getElders();
+      setElders(allElders);
+
+      const activeElderId = elderIdOverride || selectedElderId || (allElders[0]?.id ?? null);
+      if (!selectedElderId && activeElderId) {
+        setSelectedElderId(activeElderId);
+      }
+
       const [meds, doses, hist] = await Promise.all([
-        medicationService.getMedications(),
-        medicationService.getTodayDoses(),
+        medicationService.getMedications(activeElderId),
+        medicationService.getTodayDoses(activeElderId),
         medicationService.getAdherenceHistory(),
       ]);
+
       setMedications(meds);
       setTodayDoses(doses);
       setHistory(hist);
@@ -28,48 +39,60 @@ export function MedicationProvider({ children }) {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [selectedElderId]);
 
   useEffect(() => {
     loadData();
   }, [loadData]);
 
+  const selectElder = async (elderId) => {
+    setSelectedElderId(elderId);
+    await loadData(elderId);
+  };
+
+  const addElder = async (elderData) => {
+    const created = await medicationService.addElder(elderData);
+    await selectElder(created.id);
+    return created;
+  };
+
   const addMedication = async (medData) => {
-    const created = await medicationService.addMedication(medData);
-    await loadData();
+    const created = await medicationService.addMedication(medData, selectedElderId);
+    await loadData(selectedElderId);
     return created;
   };
 
   const updateMedication = async (id, medData) => {
-    const updated = await medicationService.updateMedication(id, medData);
-    await loadData();
+    const updated = await medicationService.updateMedication(id, medData, selectedElderId);
+    await loadData(selectedElderId);
     return updated;
   };
 
   const deleteMedication = async (id) => {
     const res = await medicationService.deleteMedication(id);
-    await loadData();
+    await loadData(selectedElderId);
     return res;
   };
 
   const recordDose = async (doseId, status, note = '') => {
-    const updated = await medicationService.recordDoseStatus(doseId, status, note);
-    // Optimistically update todayDoses
+    const updated = await medicationService.recordDoseStatus(doseId, status, note, selectedElderId);
     setTodayDoses((prev) =>
       prev.map((d) => (d.id === doseId ? { ...d, status, loggedAt: new Date().toISOString() } : d))
     );
-    // Reload full state in background to update stock & history
-    await loadData();
+    await loadData(selectedElderId);
     return updated;
   };
 
   const refillMedication = async (medicationId, count = 30) => {
     const updated = await medicationService.refillMedication(medicationId, count);
-    await loadData();
+    await loadData(selectedElderId);
     return updated;
   };
 
-  // Derived: Refill alerts (items whose supply is <= threshold)
+  const selectedElder = useMemo(() => {
+    return elders.find((e) => e.id === selectedElderId) || elders[0] || null;
+  }, [elders, selectedElderId]);
+
   const refillAlerts = useMemo(() => {
     return medications.filter(
       (m) =>
@@ -80,7 +103,6 @@ export function MedicationProvider({ children }) {
     );
   }, [medications]);
 
-  // Derived: Adherence stats
   const adherenceStats = useMemo(() => {
     const totalToday = todayDoses.length;
     const completedToday = todayDoses.filter((d) => d.status === 'TAKEN').length;
@@ -88,7 +110,6 @@ export function MedicationProvider({ children }) {
     const pendingToday = todayDoses.filter((d) => d.status === 'PENDING').length;
     const percentToday = totalToday > 0 ? Math.round((completedToday / totalToday) * 100) : 100;
 
-    // 7-day overall calculation from history
     const totalHistory = history.length;
     const takenHistory = history.filter((h) => h.status === 'TAKEN').length;
     const rate7Days = totalHistory > 0 ? Math.round((takenHistory / totalHistory) * 100) : 92;
@@ -104,7 +125,6 @@ export function MedicationProvider({ children }) {
     };
   }, [todayDoses, history]);
 
-  // Derived: Next upcoming dose
   const nextDose = useMemo(() => {
     const pending = todayDoses.filter((d) => d.status === 'PENDING');
     if (!pending.length) return null;
@@ -112,6 +132,11 @@ export function MedicationProvider({ children }) {
   }, [todayDoses]);
 
   const value = {
+    elders,
+    selectedElderId,
+    selectedElder,
+    selectElder,
+    addElder,
     medications,
     todayDoses,
     history,

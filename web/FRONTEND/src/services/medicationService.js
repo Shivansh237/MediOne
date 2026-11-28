@@ -3,52 +3,95 @@ import { api } from './api';
 const STORAGE_MEDICATIONS_KEY = 'medione_medications_data';
 const STORAGE_DOSES_KEY = 'medione_doses_data';
 const STORAGE_HISTORY_KEY = 'medione_adherence_history';
+const STORAGE_ELDERS_KEY = 'medione_caregiver_elders';
 
-// Realistic sample baseline for immediate demo & offline operation
-const DEFAULT_MEDICATIONS = [
+// Initial default elders for caregiver monitoring
+const DEFAULT_ELDERS = [
   {
-    id: 'med-1',
-    name: 'Metformin',
-    strength: '500 mg',
-    instructions: 'Take 1 tablet with or right after morning meal',
-    quantityRemaining: 18,
-    refillThreshold: 10,
-    active: true,
-    times: ['08:00'],
-    days: ['EVERY_DAY'],
+    id: 'elder-1',
+    name: 'Eleanor Vance (Grandma)',
+    age: 78,
+    relationship: 'Mother',
+    emergencyPhone: '+91 98765 43210',
+    notes: 'Hypertension and joint care. Prefers morning doses with warm breakfast.',
+    medications: [
+      {
+        id: 'med-1-1',
+        name: 'Metformin',
+        strength: '500 mg',
+        instructions: 'Take 1 tablet with morning meal',
+        quantityRemaining: 18,
+        refillThreshold: 10,
+        active: true,
+        times: ['08:00'],
+        days: ['EVERY_DAY'],
+      },
+      {
+        id: 'med-1-2',
+        name: 'Atorvastatin',
+        strength: '20 mg',
+        instructions: 'Take 1 tablet at night with water',
+        quantityRemaining: 5,
+        refillThreshold: 7,
+        active: true,
+        times: ['20:00'],
+        days: ['EVERY_DAY'],
+      },
+      {
+        id: 'med-1-3',
+        name: 'Lisinopril',
+        strength: '10 mg',
+        instructions: 'Take 1 tablet every morning on an empty stomach',
+        quantityRemaining: 24,
+        refillThreshold: 8,
+        active: true,
+        times: ['08:00'],
+        days: ['EVERY_DAY'],
+      },
+    ],
   },
   {
-    id: 'med-2',
-    name: 'Atorvastatin',
-    strength: '20 mg',
-    instructions: 'Take 1 tablet at night with water',
-    quantityRemaining: 6,
-    refillThreshold: 7,
-    active: true,
-    times: ['20:00'],
-    days: ['EVERY_DAY'],
-  },
-  {
-    id: 'med-3',
-    name: 'Lisinopril',
-    strength: '10 mg',
-    instructions: 'Take 1 tablet every morning on an empty stomach',
-    quantityRemaining: 24,
-    refillThreshold: 8,
-    active: true,
-    times: ['08:00'],
-    days: ['EVERY_DAY'],
-  },
-  {
-    id: 'med-4',
-    name: 'Calcium + Vitamin D3',
-    strength: '500 mg / 400 IU',
-    instructions: 'Take 1 chewable tablet after lunch',
-    quantityRemaining: 4,
-    refillThreshold: 5,
-    active: true,
-    times: ['13:00'],
-    days: ['EVERY_DAY'],
+    id: 'elder-2',
+    name: 'Arthur Vance (Grandpa)',
+    age: 82,
+    relationship: 'Father',
+    emergencyPhone: '+91 98765 43211',
+    notes: 'Cardiology routine. Ensure plenty of fluids with dinner dose.',
+    medications: [
+      {
+        id: 'med-2-1',
+        name: 'Amlodipine',
+        strength: '5 mg',
+        instructions: 'Take 1 tablet after breakfast',
+        quantityRemaining: 14,
+        refillThreshold: 7,
+        active: true,
+        times: ['09:00'],
+        days: ['EVERY_DAY'],
+      },
+      {
+        id: 'med-2-2',
+        name: 'Glimepiride',
+        strength: '2 mg',
+        instructions: 'Take 1 tablet 15 mins before dinner',
+        quantityRemaining: 3,
+        refillThreshold: 6,
+        active: true,
+        times: ['19:30'],
+        days: ['EVERY_DAY'],
+      },
+      {
+        id: 'med-2-3',
+        name: 'Aspirin Cardio',
+        strength: '75 mg',
+        instructions: 'Take 1 tablet post dinner with water',
+        quantityRemaining: 28,
+        refillThreshold: 7,
+        active: true,
+        times: ['21:00'],
+        days: ['EVERY_DAY'],
+      },
+    ],
   },
 ];
 
@@ -69,7 +112,6 @@ function setStored(key, value) {
   }
 }
 
-// Generate today's dose instances based on medications list
 function generateTodayDoses(medications) {
   const doses = [];
   const todayStr = new Date().toISOString().split('T')[0];
@@ -85,7 +127,7 @@ function generateTodayDoses(medications) {
         strength: med.strength,
         instructions: med.instructions,
         time,
-        status: 'PENDING', // PENDING | TAKEN | SKIPPED
+        status: 'PENDING',
         scheduledFor: `${todayStr}T${time}:00`,
         loggedAt: null,
       });
@@ -97,35 +139,69 @@ function generateTodayDoses(medications) {
 }
 
 export const medicationService = {
-  async getMedications() {
-    try {
-      const res = await api.get('/api/medications');
-      if (res && Array.isArray(res.medications)) {
-        setStored(STORAGE_MEDICATIONS_KEY, res.medications);
-        return res.medications;
-      }
-    } catch {
-      // Fallback to local storage for offline / seamless testing
+  // Elders management for Caregiver mode
+  async getElders() {
+    let elders = getStored(STORAGE_ELDERS_KEY, null);
+    if (!elders || !Array.isArray(elders) || elders.length === 0) {
+      elders = DEFAULT_ELDERS;
+      setStored(STORAGE_ELDERS_KEY, elders);
     }
-    let local = getStored(STORAGE_MEDICATIONS_KEY, null);
-    if (!local || !Array.isArray(local) || local.length === 0) {
-      local = DEFAULT_MEDICATIONS;
-      setStored(STORAGE_MEDICATIONS_KEY, local);
-    }
-    return local;
+    return elders;
   },
 
-  async addMedication(medData) {
+  async addElder(data) {
+    const elders = await this.getElders();
+    const newElder = {
+      id: `elder-${Date.now()}`,
+      name: data.name,
+      age: Number(data.age) || 75,
+      relationship: data.relationship || 'Senior Family Member',
+      emergencyPhone: data.emergencyPhone || '+91 90000 00000',
+      notes: data.notes || 'Monitored via MediOne Caregiver mode',
+      medications: [
+        {
+          id: `med-${Date.now()}-1`,
+          name: data.firstMedName || 'Multivitamin Senior',
+          strength: data.firstMedStrength || '1 tablet',
+          instructions: 'Take 1 tablet daily with morning meal',
+          quantityRemaining: 30,
+          refillThreshold: 7,
+          active: true,
+          times: ['08:30'],
+          days: ['EVERY_DAY'],
+        },
+      ],
+    };
+    const updated = [...elders, newElder];
+    setStored(STORAGE_ELDERS_KEY, updated);
+    return newElder;
+  },
+
+  async getMedications(elderId = null) {
+    const elders = await this.getElders();
+    if (elderId) {
+      const found = elders.find((e) => e.id === elderId);
+      if (found) return found.medications || [];
+    }
+
     try {
-      const res = await api.post('/api/medications', medData);
-      if (res && res.medication) {
-        return res.medication;
+      const res = await api.get('/api/medications');
+      if (res && Array.isArray(res.medications) && res.medications.length) {
+        setStored(STORAGE_MEDICATIONS_KEY, res.medications);
+        return res.medications;
       }
     } catch {
       // Local fallback
     }
 
-    const current = await this.getMedications();
+    // Default to the first elder's meds
+    return elders[0]?.medications || [];
+  },
+
+  async addMedication(medData, elderId = null) {
+    const elders = await this.getElders();
+    const targetElder = elderId ? elders.find((e) => e.id === elderId) : elders[0];
+
     const newMed = {
       id: `med-${Date.now()}`,
       name: medData.name,
@@ -138,82 +214,61 @@ export const medicationService = {
       days: medData.days || ['EVERY_DAY'],
       createdAt: new Date().toISOString(),
     };
-    const updated = [newMed, ...current];
-    setStored(STORAGE_MEDICATIONS_KEY, updated);
 
-    // Refresh today doses
-    const todayDoses = generateTodayDoses(updated);
-    setStored(STORAGE_DOSES_KEY, todayDoses);
+    if (targetElder) {
+      targetElder.medications = [newMed, ...(targetElder.medications || [])];
+      setStored(STORAGE_ELDERS_KEY, elders);
+    }
+
+    try {
+      await api.post('/api/medications', medData);
+    } catch {
+      // Handled
+    }
+
     return newMed;
   },
 
-  async updateMedication(id, medData) {
-    try {
-      const res = await api.patch(`/api/medications/${id}`, medData);
-      if (res && res.medication) return res.medication;
-    } catch {
-      // Local fallback
-    }
-
-    const current = await this.getMedications();
-    const updated = current.map((m) => (m.id === id ? { ...m, ...medData } : m));
-    setStored(STORAGE_MEDICATIONS_KEY, updated);
-    return updated.find((m) => m.id === id);
-  },
-
-  async deleteMedication(id) {
-    try {
-      await api.delete(`/api/medications/${id}`);
-    } catch {
-      // Local fallback
-    }
-
-    const current = await this.getMedications();
-    const updated = current.filter((m) => m.id !== id);
-    setStored(STORAGE_MEDICATIONS_KEY, updated);
-
-    const doses = getStored(STORAGE_DOSES_KEY, []);
-    setStored(STORAGE_DOSES_KEY, doses.filter((d) => d.medicationId !== id));
+  async updateMedication(id, medData, elderId = null) {
+    const elders = await this.getElders();
+    elders.forEach((el) => {
+      el.medications = (el.medications || []).map((m) =>
+        m.id === id ? { ...m, ...medData } : m
+      );
+    });
+    setStored(STORAGE_ELDERS_KEY, elders);
     return true;
   },
 
-  async getTodayDoses() {
-    try {
-      const res = await api.get('/api/doses/today');
-      if (res && Array.isArray(res.doses)) {
-        setStored(STORAGE_DOSES_KEY, res.doses);
-        return res.doses;
-      }
-    } catch {
-      // Local fallback
-    }
+  async deleteMedication(id) {
+    const elders = await this.getElders();
+    elders.forEach((el) => {
+      el.medications = (el.medications || []).filter((m) => m.id !== id);
+    });
+    setStored(STORAGE_ELDERS_KEY, elders);
+    return true;
+  },
 
-    let doses = getStored(STORAGE_DOSES_KEY, null);
+  async getTodayDoses(elderId = null) {
+    const meds = await this.getMedications(elderId);
+    const key = `medione_doses_${elderId || 'default'}`;
+    let doses = getStored(key, null);
     if (!doses || doses.length === 0) {
-      const meds = await this.getMedications();
       doses = generateTodayDoses(meds);
-      // Mark a couple as taken for realistic demo timeline
       if (doses.length >= 2) {
         doses[0].status = 'TAKEN';
         doses[0].loggedAt = new Date().toISOString();
       }
-      setStored(STORAGE_DOSES_KEY, doses);
+      setStored(key, doses);
     }
     return doses;
   },
 
-  async recordDoseStatus(doseId, status, note = '') {
-    try {
-      const res = await api.patch(`/api/doses/${doseId}/status`, { status, note });
-      if (res && res.dose) {
-        return res.dose;
-      }
-    } catch {
-      // Local fallback
-    }
-
-    const doses = await this.getTodayDoses();
+  async recordDoseStatus(doseId, status, note = '', elderId = null) {
+    const key = `medione_doses_${elderId || 'default'}`;
+    const doses = await this.getTodayDoses(elderId);
     let updatedDose = null;
+
     const updated = doses.map((d) => {
       if (d.id === doseId) {
         updatedDose = {
@@ -227,65 +282,50 @@ export const medicationService = {
       return d;
     });
 
-    setStored(STORAGE_DOSES_KEY, updated);
+    setStored(key, updated);
 
-    // If taken, decrement medicine stock
+    // If taken, decrement stock
     if (status === 'TAKEN' && updatedDose) {
-      const meds = await this.getMedications();
-      const nextMeds = meds.map((m) => {
-        if (m.id === updatedDose.medicationId && m.quantityRemaining > 0) {
-          return { ...m, quantityRemaining: m.quantityRemaining - 1 };
-        }
-        return m;
+      const elders = await this.getElders();
+      elders.forEach((el) => {
+        el.medications = (el.medications || []).map((m) => {
+          if (m.id === updatedDose.medicationId && m.quantityRemaining > 0) {
+            return { ...m, quantityRemaining: m.quantityRemaining - 1 };
+          }
+          return m;
+        });
       });
-      setStored(STORAGE_MEDICATIONS_KEY, nextMeds);
-    }
-
-    // Append to adherence history log
-    if (updatedDose) {
-      const history = getStored(STORAGE_HISTORY_KEY, []);
-      history.unshift({
-        id: `log-${Date.now()}`,
-        doseId,
-        medicationName: updatedDose.name,
-        strength: updatedDose.strength,
-        time: updatedDose.time,
-        status,
-        date: new Date().toISOString(),
-        note,
-      });
-      setStored(STORAGE_HISTORY_KEY, history.slice(0, 100));
+      setStored(STORAGE_ELDERS_KEY, elders);
     }
 
     return updatedDose;
   },
 
   async refillMedication(medicationId, addedQuantity = 30) {
-    const meds = await this.getMedications();
-    const updated = meds.map((m) => {
-      if (m.id === medicationId) {
-        return { ...m, quantityRemaining: (m.quantityRemaining || 0) + addedQuantity };
-      }
-      return m;
+    const elders = await this.getElders();
+    elders.forEach((el) => {
+      el.medications = (el.medications || []).map((m) => {
+        if (m.id === medicationId) {
+          return { ...m, quantityRemaining: (m.quantityRemaining || 0) + addedQuantity };
+        }
+        return m;
+      });
     });
-    setStored(STORAGE_MEDICATIONS_KEY, updated);
-    return updated.find((m) => m.id === medicationId);
+    setStored(STORAGE_ELDERS_KEY, elders);
+    return true;
   },
 
   async getAdherenceHistory() {
     const history = getStored(STORAGE_HISTORY_KEY, null);
     if (history && history.length > 0) return history;
 
-    // Seed mock 7-day adherence history for demo
     const seed = [
       { id: 'h-1', medicationName: 'Metformin', strength: '500 mg', time: '08:00', status: 'TAKEN', date: new Date().toISOString(), note: 'With breakfast' },
       { id: 'h-2', medicationName: 'Lisinopril', strength: '10 mg', time: '08:00', status: 'TAKEN', date: new Date().toISOString(), note: '' },
       { id: 'h-3', medicationName: 'Atorvastatin', strength: '20 mg', time: '20:00', status: 'TAKEN', date: new Date(Date.now() - 86400000).toISOString(), note: '' },
-      { id: 'h-4', medicationName: 'Calcium + Vitamin D3', strength: '500 mg', time: '13:00', status: 'SKIPPED', date: new Date(Date.now() - 86400000).toISOString(), note: 'Out of town for lunch' },
+      { id: 'h-4', medicationName: 'Calcium + D3', strength: '500 mg', time: '13:00', status: 'SKIPPED', date: new Date(Date.now() - 86400000).toISOString(), note: 'Family lunch' },
       { id: 'h-5', medicationName: 'Metformin', strength: '500 mg', time: '08:00', status: 'TAKEN', date: new Date(Date.now() - 86400000).toISOString(), note: '' },
-      { id: 'h-6', medicationName: 'Lisinopril', strength: '10 mg', time: '08:00', status: 'TAKEN', date: new Date(Date.now() - 86400000).toISOString(), note: '' },
-      { id: 'h-7', medicationName: 'Metformin', strength: '500 mg', time: '08:00', status: 'TAKEN', date: new Date(Date.now() - 172800000).toISOString(), note: '' },
-      { id: 'h-8', medicationName: 'Atorvastatin', strength: '20 mg', time: '20:00', status: 'TAKEN', date: new Date(Date.now() - 172800000).toISOString(), note: '' },
+      { id: 'h-6', medicationName: 'Amlodipine', strength: '5 mg', time: '09:00', status: 'TAKEN', date: new Date(Date.now() - 172800000).toISOString(), note: '' },
     ];
     setStored(STORAGE_HISTORY_KEY, seed);
     return seed;
