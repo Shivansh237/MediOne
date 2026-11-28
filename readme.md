@@ -2,7 +2,7 @@
 
 **A medicine companion for older adults: the right medicine, at the right time, and an AI helper that never changes anything without asking.**
 
-Built for the Microland Hackathon, Scenario 2: *Medicine Companion for Elderly (Adherence + Safety)*.
+Built by **Team Pixll** for the Microland Hackathon, Scenario 2: *Medicine Companion for Elderly (Adherence + Safety)*.
 
 Lakshmi is 68 and takes four medicines a day. She forgets the afternoon tablet, her son Arjun worries from another city, and the prescription is hard to read. MediOne gives her one clear screen for today, a reminder that works without internet, and an assistant she can speak to in English or Hindi. The assistant can explain a prescription and suggest a simpler routine, but it only ever makes a **draft**. Lakshmi sees why each time was picked, edits it if she wants, and nothing changes until she taps **Approve**.
 
@@ -53,7 +53,7 @@ flowchart LR
   ASSIST -- "routine + medicines only<br/>no name, phone or email" --> GEM
 ```
 
-The AI never writes to the medicines table. It writes a pending row in `ai_schedule_drafts`. The user reviews it, and the approve endpoint applies it inside one transaction. More detail, including the security, performance and scalability answers, is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+The AI never writes to the medicines table. It writes a pending row in `ai_schedule_drafts`. The user reviews it, and the approve endpoint applies it inside one transaction. More detail, including the security, performance and scalability answers, is in [docs/ARCHITECTURE.md](Pixll/docs/ARCHITECTURE.md).
 
 ## Tech stack
 
@@ -73,7 +73,7 @@ You need **Node 22+**, **Git**, and a PostgreSQL database. The easiest database 
 
 ```cmd
 git clone https://github.com/Shivansh237/MediOne.git
-cd MediOne\web\BACKEND
+cd MediOne\Pixll\web\BACKEND
 npm install
 copy .env.example .env
 notepad .env
@@ -90,7 +90,7 @@ npm run dev
 In a second terminal:
 
 ```cmd
-cd MediOne\web\FRONTEND
+cd MediOne\Pixll\web\FRONTEND
 npm install
 npm run dev
 ```
@@ -109,7 +109,7 @@ Lakshmi has four medicines (Telmisartan, Glimepiride, Metformin, Amlodipine), tw
 ### Tests
 
 ```cmd
-cd web\BACKEND
+cd Pixll\web\BACKEND
 npm test
 ```
 
@@ -118,11 +118,11 @@ The tests need a database called `medione_test` (or set `TEST_DATABASE_URL`). Th
 ## Build the Android app
 
 1. Deploy the backend first (below). The phone needs an `https://` address.
-2. Create `web/FRONTEND/.env` with `VITE_API_URL=https://your-app.onrender.com`.
+2. Create `Pixll/web/FRONTEND/.env` with `VITE_API_URL=https://your-app.onrender.com`.
 3. Build and copy into the Android project:
 
    ```cmd
-   cd web\FRONTEND
+   cd Pixll\web\FRONTEND
    npm run build
    npx cap sync android
    npx cap open android
@@ -145,24 +145,33 @@ The free web service sleeps after 15 minutes. Open the site a minute before you 
 ## Project layout
 
 ```
-web/
-  FRONTEND/          React app (also the Capacitor web layer)
-    src/pages/       Today, Medicines, History, Assistant, Profile, Caregiver
-    src/services/    API client, offline queue, native plugin helpers
-    capacitor.config.json
-  BACKEND/
-    src/routes/      auth, elder, caregiver, ai
-    src/services/    medicines, doses, drafts, assistant, audit
-    src/lib/         db, time zones, time suggester, safety checks
-    src/db/          schema.sql, setup, seed
-    tests/
-  android/           Capacitor Android project
-docs/
-  ARCHITECTURE.md    design, AI approval flow, security, performance, scale
-  API.md             every endpoint
-  DEMO.md            5-minute demo script and likely judge questions
-render.yaml
+Pixll/                 our team folder
+  web/
+    FRONTEND/          React app (also the Capacitor web layer)
+      src/pages/       Today, Medicines, History, Assistant, Profile, Caregiver
+      src/services/    API client, offline queue, native plugin helpers
+      capacitor.config.json
+    BACKEND/
+      src/routes/      auth, elder, caregiver, ai
+      src/services/    medicines, doses, drafts, assistant, family, audit
+      src/lib/         db, time zones, time suggester, safety checks
+      src/db/          schema.sql, setup, seed
+      tests/
+    android/           Capacitor Android project
+  docs/
+    ARCHITECTURE.md    design, AI approval flow, security, performance, scale
+    API.md             every endpoint
+    DEMO.md            5-minute demo script and likely judge questions
+render.yaml            Render blueprint (root directory: Pixll)
 ```
+
+## Team Pixll
+
+- Shivansh
+- Abhinav Saha
+- Pushkal Malviya
+- Punit Kejriwal
+- Chinmay Parashar
 
 ## Safety, plainly
 

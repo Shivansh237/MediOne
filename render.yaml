@@ -6,6 +6,8 @@ services:
     runtime: node
     plan: free
     region: singapore
+    # The app lives in our team folder.
+    rootDir: Pixll
     buildCommand: cd web/FRONTEND && npm ci --include=dev && npm run build && cd ../BACKEND && npm ci --omit=dev
     # Schema setup is safe to re-run. seed:daily refreshes the demo accounts
     # only when their data is from an earlier day, and never blocks start-up.

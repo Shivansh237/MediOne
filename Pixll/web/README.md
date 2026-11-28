@@ -1,6 +1,6 @@
 # web/
 
-The MediOne app lives here. See the [main readme](../readme.md) for setup.
+The MediOne app lives here. See the [main readme](../../readme.md) for setup.
 
 | Folder | What's inside |
 | --- | --- |
