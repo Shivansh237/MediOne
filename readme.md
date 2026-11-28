@@ -41,7 +41,7 @@ flowchart LR
     ASSIST["Assistant service"]
   end
   DB[("PostgreSQL 16")]
-  GEM["Google Gemini<br/>gemini-3.8-flash"]
+  GEM["Google Gemini<br/>gemini-3.5-flash-lite"]
 
   WV <--> NP
   WV <--> IDB
@@ -62,7 +62,7 @@ The AI never writes to the medicines table. It writes a pending row in `ai_sched
 | Frontend | React 19, Vite 8, React Router 7, TanStack Query 5, react-hook-form + zod, SCSS, Lucide icons, idb-keyval |
 | Mobile shell | Capacitor 8 (Android): local notifications, native biometric, speech recognition, text-to-speech |
 | Backend | Node 22, Express 5, pg (node-postgres), zod, jsonwebtoken, bcryptjs, helmet, express-rate-limit, multer, dayjs |
-| AI | `@google/genai` with structured JSON output (Gemini 3.8 Flash) |
+| AI | `@google/genai` with structured JSON output. Gemini 3.5 Flash-Lite by default (fast, reads photos, less crowded); any Gemini model via `GEMINI_MODEL` |
 | Database | PostgreSQL 16 |
 | Tests | Vitest + Supertest against a real Postgres |
 | Hosting | Render (one web service + Postgres), or Neon for the database |

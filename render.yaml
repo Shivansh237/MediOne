@@ -24,8 +24,10 @@ services:
         generateValue: true
       - key: GEMINI_API_KEY
         sync: false
+      # Flash-Lite is fast, reads prescription photos and is less crowded than
+      # the newest Flash. Change here (not in the dashboard) so syncs keep it.
       - key: GEMINI_MODEL
-        value: gemini-3.8-flash
+        value: gemini-3.5-flash-lite
       - key: DEMO_ELDER_PASSWORD
         sync: false
       - key: DEMO_CAREGIVER_PASSWORD
