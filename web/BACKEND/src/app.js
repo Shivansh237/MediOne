@@ -77,7 +77,7 @@ app.use('/api', (req, res) => {
 if (existsSync(path.join(frontendDist, 'index.html'))) {
   app.use(express.static(frontendDist, { maxAge: '1h', index: false }));
   app.use((req, res, next) => {
-    if (req.method !== 'GET') return next();
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next();
     res.sendFile(path.join(frontendDist, 'index.html'));
   });
 }
