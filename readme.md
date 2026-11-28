@@ -138,13 +138,7 @@ On first use the app asks for notifications and microphone. To try reminders qui
 
 1. On Render, choose **New → Blueprint** and pick this repo.
 2. Fill in `GEMINI_API_KEY`, `DEMO_ELDER_PASSWORD` and `DEMO_CAREGIVER_PASSWORD` when asked. For one-tap **Try as Lakshmi / Arjun** buttons on the sign-in page, also set `VITE_DEMO_ELDER_PASSWORD` and `VITE_DEMO_CAREGIVER_PASSWORD` to the same two passwords (leave them empty to hide the buttons).
-3. After the first deploy, seed the demo from your laptop using the database's **External** connection string:
-
-   ```cmd
-   cd web\BACKEND
-   set DATABASE_URL=postgresql://...external-url...
-   npm run seed
-   ```
+3. That's it. On every start the server sets up the tables and, if the demo data is missing or from an earlier day, recreates Lakshmi and Arjun with two weeks of history ending today. To reset it by hand, run `npm run seed` from your laptop with `DATABASE_URL` set to the database's **External** connection string.
 
 The free web service sleeps after 15 minutes. Open the site a minute before you demo.
 

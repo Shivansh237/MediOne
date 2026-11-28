@@ -3,7 +3,7 @@
 **Before you start**
 
 - Open the Render URL a minute early so the server is awake.
-- Run `npm run seed` against the live database so Lakshmi's data is fresh.
+- Lakshmi's demo data refreshes itself the first time the server starts each day. To reset it mid-rehearsal, run `npm run seed` from your laptop with `DATABASE_URL` set to the Render database's External URL.
 - Phone: APK installed, signed in once as Lakshmi with fingerprint unlock on, notifications allowed, volume up.
 - Laptop: browser on the login page, a second tab signed in as Arjun (caregiver).
 - Have a printed or on-screen sample prescription ready (synthetic, not a real patient's).

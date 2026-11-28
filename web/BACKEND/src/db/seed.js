@@ -1,5 +1,8 @@
 // Resets the demo accounts with a realistic two weeks of data.
 // Run before every rehearsal: npm run seed
+// On the server, `npm run seed:daily` runs at start-up and only reseeds when
+// the demo data is missing or was made on an earlier day, so the history
+// always ends today.
 import 'dotenv/config';
 import bcrypt from 'bcryptjs';
 import { pool, withTransaction } from '../lib/db.js';
@@ -108,26 +111,45 @@ export async function seedDemo({ elderPassword, caregiverPassword }) {
   });
 }
 
+// True when the demo elder exists and was created today (demo time zone).
+export async function demoIsFresh() {
+  const { rows } = await pool.query(
+    `SELECT (created_at AT TIME ZONE $2)::date = (now() AT TIME ZONE $2)::date AS fresh
+     FROM users WHERE email = $1`,
+    [ELDER_EMAIL, TZ]
+  );
+  return Boolean(rows[0]?.fresh);
+}
+
 const runDirectly = process.argv[1]?.endsWith('seed.js');
 
 if (runDirectly) {
+  const onlyIfStale = process.argv.includes('--if-stale');
   const elderPassword = process.env.DEMO_ELDER_PASSWORD;
   const caregiverPassword = process.env.DEMO_CAREGIVER_PASSWORD;
-  if (!elderPassword || !caregiverPassword || elderPassword.length < 8 || caregiverPassword.length < 8) {
+  const missing =
+    !elderPassword || !caregiverPassword || elderPassword.length < 8 || caregiverPassword.length < 8;
+
+  if (missing) {
     console.error('Set DEMO_ELDER_PASSWORD and DEMO_CAREGIVER_PASSWORD (8+ characters) in .env first.');
-    process.exit(1);
+    // At start-up this must never stop the server from booting.
+    process.exit(onlyIfStale ? 0 : 1);
   }
 
   applySchema()
-    .then(() => seedDemo({ elderPassword, caregiverPassword }))
-    .then(({ elderId }) => {
+    .then(async () => {
+      if (onlyIfStale && (await demoIsFresh())) {
+        console.log('Demo data is from today; leaving it as it is.');
+        return;
+      }
+      const { elderId } = await seedDemo({ elderPassword, caregiverPassword });
       console.log('Demo data ready.');
       console.log(`  Elder:     ${ELDER_EMAIL}  (Lakshmi Rao, ${elderId})`);
       console.log(`  Caregiver: ${CAREGIVER_EMAIL}  (Arjun Rao)`);
     })
     .catch((error) => {
       console.error('Seed failed:', error.message);
-      process.exitCode = 1;
+      if (!onlyIfStale) process.exitCode = 1;
     })
     .finally(() => pool.end());
 }

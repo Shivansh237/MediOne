@@ -7,8 +7,9 @@ services:
     plan: free
     region: singapore
     buildCommand: cd web/FRONTEND && npm ci --include=dev && npm run build && cd ../BACKEND && npm ci --omit=dev
-    # Schema setup is safe to re-run, so it runs on every start.
-    startCommand: cd web/BACKEND && npm run db:setup && npm start
+    # Schema setup is safe to re-run. seed:daily refreshes the demo accounts
+    # only when their data is from an earlier day, and never blocks start-up.
+    startCommand: cd web/BACKEND && npm run db:setup && npm run seed:daily && npm start
     healthCheckPath: /api/health
     envVars:
       - key: NODE_VERSION
