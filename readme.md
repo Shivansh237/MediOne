@@ -72,7 +72,7 @@ The AI never writes to the medicines table. It writes a pending row in `ai_sched
 You need **Node 22+**, **Git**, and a PostgreSQL database. The easiest database is a free one from [Neon](https://neon.tech) (copy its connection string). A local PostgreSQL install works too.
 
 ```cmd
-git clone https://github.com/abhinav-saha/MediOne.git
+git clone https://github.com/Shivansh237/MediOne.git
 cd MediOne\web\BACKEND
 npm install
 copy .env.example .env
