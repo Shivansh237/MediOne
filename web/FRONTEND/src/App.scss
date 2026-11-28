@@ -1594,3 +1594,63 @@
     }
   }
 }
+
+
+/* Quick Demo Access Buttons on Login */
+.demo-login-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 22px 0 16px;
+  position: relative;
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  span {
+    padding: 0 12px;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    letter-spacing: 1px;
+  }
+}
+
+.demo-quick-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  .demo-pill-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+    border: 1px solid var(--border);
+    background: var(--surface-hover);
+    color: var(--text);
+
+    &.elder:hover {
+      border-color: var(--accent);
+      background: var(--surface-soft);
+      color: var(--accent);
+    }
+
+    &.caregiver:hover {
+      border-color: #51cf66;
+      background: rgba(81, 207, 102, 0.1);
+      color: #51cf66;
+    }
+  }
+}

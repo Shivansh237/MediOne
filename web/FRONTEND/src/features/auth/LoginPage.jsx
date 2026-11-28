@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { HeartPulse } from 'lucide-react';
+import { HeartPulse, UserCheck, ShieldCheck } from 'lucide-react';
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -14,12 +14,11 @@ export default function LoginPage() {
 
   const next = new URLSearchParams(location.search).get('next');
 
-  async function handleSubmit(e) {
-    e.preventDefault();
+  async function performLogin(targetEmail, targetPassword) {
     setError('');
     setLoading(true);
     try {
-      const role = await login(email, password);
+      const role = await login(targetEmail, targetPassword);
       if (next) return navigate(next, { replace: true });
       navigate(
         role === 'ELDER' ? '/elder/today' : '/caregiver/dashboard',
@@ -31,6 +30,23 @@ export default function LoginPage() {
       setLoading(false);
     }
   }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    await performLogin(email, password);
+  }
+
+  const handleQuickElder = () => {
+    setEmail('elder.demo@medicinecompanion.local');
+    setPassword('demo123');
+    performLogin('elder.demo@medicinecompanion.local', 'demo123');
+  };
+
+  const handleQuickCaregiver = () => {
+    setEmail('caregiver.demo@medicinecompanion.local');
+    setPassword('demo123');
+    performLogin('caregiver.demo@medicinecompanion.local', 'demo123');
+  };
 
   return (
     <div className="login-page">
@@ -52,6 +68,7 @@ export default function LoginPage() {
             Email
             <input
               type="email"
+              placeholder="e.g. elder.demo@medicinecompanion.local"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -63,6 +80,7 @@ export default function LoginPage() {
             Password
             <input
               type="password"
+              placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
@@ -74,6 +92,32 @@ export default function LoginPage() {
             {loading ? 'Signing in…' : 'Sign in'}
           </button>
         </form>
+
+        <div className="demo-login-divider">
+          <span>OR QUICK ACCESS</span>
+        </div>
+
+        <div className="demo-quick-buttons">
+          <button
+            type="button"
+            className="demo-pill-btn elder"
+            onClick={handleQuickElder}
+            disabled={loading}
+          >
+            <UserCheck size={16} />
+            <span>Sign In as Senior (Elder)</span>
+          </button>
+
+          <button
+            type="button"
+            className="demo-pill-btn caregiver"
+            onClick={handleQuickCaregiver}
+            disabled={loading}
+          >
+            <ShieldCheck size={16} />
+            <span>Sign In as Caregiver</span>
+          </button>
+        </div>
       </div>
     </div>
   );
