@@ -136,7 +136,7 @@ What we'd add before real patients: encryption at rest for health fields (or a p
 - **Fast screens.** One `/dashboard` call returns progress, next dose, timeline, refill alerts, 7-day adherence and pending drafts. The data is cached, so reopening a screen shows the previous data straight away and refreshes it in the background (15-second stale time).
 - **Optimistic taps.** "I took it" updates instantly; the network catches up.
 - **Lean queries.** Indexes on `(elder_id, local_date)`, `(elder_id, status)` and draft status. Day generation is a single set-based insert. Stock changes and dose logging run in one transaction with `SELECT … FOR UPDATE`.
-- **AI cost and latency.** Only the last 8 turns of chat are sent. The time suggester and safety checks are plain code, so they don't wait on the model. Gemini 429s show a friendly "busy, try again" message instead of an error.
+- **AI cost and latency.** Only the last 8 turns of chat are sent. The time suggester and safety checks are plain code, so they don't wait on the model. When Gemini is overloaded (503) or rate limited (429), the server waits and retries twice (1.5 s, then 4 s) before showing a calm "busy, try again" message. Medicines, doses and reminders never depend on the AI, so they keep working.
 
 ## Scalability
 

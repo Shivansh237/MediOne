@@ -110,11 +110,12 @@ app.use((err, req, res, _next) => {
   if (err.name === 'ApiError') {
     // Errors from the Gemini API itself (quota, outage, bad key).
     console.error('Gemini error:', err.status, err.message);
-    const busy = err.status === 429;
+    // 503 means Google's model is overloaded right now, not that we broke.
+    const busy = err.status === 429 || err.status === 503;
     const message = busy
-      ? 'The assistant is busy right now. Please try again in a minute.'
+      ? 'The assistant is very busy right now. Please try again in a minute. Your medicines and reminders still work as normal.'
       : 'The assistant had trouble answering. Please try again.';
-    return res.status(busy ? 429 : 502).json({ message, error: { code: 'AI_UNAVAILABLE', message } });
+    return res.status(busy ? 503 : 502).json({ message, error: { code: 'AI_UNAVAILABLE', message } });
   }
   if (err.type === 'entity.parse.failed') {
     return res.status(400).json({

@@ -34,6 +34,29 @@ export function describeContext(elder, medications) {
   ].join('\n');
 }
 
+// Gemini sometimes answers 503 "model is experiencing high demand" (or 429 on
+// the free tier). Those spikes usually pass in seconds, so wait and try again
+// a couple of times before showing an error. Other errors fail straight away.
+const RETRY_DELAYS_MS = (process.env.GEMINI_RETRY_DELAYS_MS ?? '1500,4000')
+  .split(',')
+  .map(Number)
+  .filter((ms) => ms >= 0);
+
+const isBusy = (error) => error?.name === 'ApiError' && [429, 500, 503].includes(error.status);
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+export async function askGemini(request) {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await generateAssistantReply(request);
+    } catch (error) {
+      if (!isBusy(error) || attempt >= RETRY_DELAYS_MS.length) throw error;
+      console.warn(`Gemini busy (${error.status}), retrying in ${RETRY_DELAYS_MS[attempt]} ms`);
+      await wait(RETRY_DELAYS_MS[attempt]);
+    }
+  }
+}
+
 export async function chatAboutMedicines({ elder, actorId, message, history = [], file = null }) {
   const medications = await listMedications(elder.id, { status: 'ACTIVE' });
 
@@ -46,7 +69,7 @@ export async function chatAboutMedicines({ elder, actorId, message, history = []
     ...recent,
   ];
 
-  const result = await generateAssistantReply({ message, history: withContext, file });
+  const result = await askGemini({ message, history: withContext, file });
   const draft = await createDraftFromAi(elder, actorId, result);
   return { ...result, draft };
 }

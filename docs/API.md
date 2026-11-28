@@ -10,7 +10,7 @@ Base path: `/api`. JSON in and out unless noted. Times are `HH:mm` in the elder'
 { "message": "This dose is not due yet.", "error": { "code": "TOO_EARLY", "message": "This dose is not due yet." } }
 ```
 
-Common codes: `VALIDATION_ERROR` (400, with `details`), `INVALID_CREDENTIALS` and `UNAUTHORIZED` / `SESSION_EXPIRED` (401), `FORBIDDEN` (403), `NOT_FOUND` (404), `EMAIL_TAKEN` and `DRAFT_CLOSED` (409), `DRAFT_EXPIRED` (410), `RATE_LIMITED` (429), `AI_UNAVAILABLE` (429 when Gemini is busy, 502 for other model errors).
+Common codes: `VALIDATION_ERROR` (400, with `details`), `INVALID_CREDENTIALS` and `UNAUTHORIZED` / `SESSION_EXPIRED` (401), `FORBIDDEN` (403), `NOT_FOUND` (404), `EMAIL_TAKEN` and `DRAFT_CLOSED` (409), `DRAFT_EXPIRED` (410), `RATE_LIMITED` (429), `AI_UNAVAILABLE` (503 when Gemini stays busy after retries, 502 for other model errors).
 
 ## Health
 
