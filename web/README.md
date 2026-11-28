@@ -1,16 +1,18 @@
-# React + Vite
+# web/
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+The MediOne app lives here. See the [main readme](../readme.md) for setup.
 
-Currently, two official plugins are available:
+| Folder | What's inside |
+| --- | --- |
+| `FRONTEND/` | React 19 + Vite app. Same code for the website and the Android app. `capacitor.config.json` is here. |
+| `BACKEND/` | Express 5 API, PostgreSQL schema and seed, tests. |
+| `android/` | Capacitor Android project. Run `npx cap sync android` from `FRONTEND/` before opening it in Android Studio. |
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Day to day:
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+| Where | Command | What it does |
+| --- | --- | --- |
+| `BACKEND/` | `npm run dev` | API on http://localhost:3001, restarts on save |
+| `FRONTEND/` | `npm run dev` | App on http://localhost:5173 |
+| `BACKEND/` | `npm test` | API tests |
+| `BACKEND/` | `npm run seed` | Reset the demo accounts |
