@@ -1,0 +1,29 @@
+{
+  "name": "medicine-companion-server",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "seed": "node prisma/seed.js"
+  },
+  "prisma": {
+    "seed": "node prisma/seed.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "cookie-parser": "^1.4.7",
+    "jsonwebtoken": "^9.0.2",
+    "bcryptjs": "^2.4.3",
+    "zod": "^3.24.4",
+    "dotenv": "^16.4.7",
+    "helmet": "^8.1.0",
+    "express-rate-limit": "^7.5.0",
+    "@prisma/client": "^6.8.2",
+    "prisma": "^6.8.2"
+  },
+  "devDependencies": {
+    "vitest": "^3.2.1",
+    "supertest": "^7.1.0"
+  }
+}
