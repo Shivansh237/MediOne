@@ -36,6 +36,8 @@
 
 Switch to Arjun's tab: Lakshmi's progress today, 91% this week, the Metformin refill alert, and a **Call** button. "He can see. She stays in charge."
 
+If there's time, show how family gets linked: on the phone, Profile → Family → **Get a code for family**. On the laptop, sign up a new family account, choose *Helping a family member*, type the code, and Lakshmi appears.
+
 ## 5. Close (30 s)
 
 "Hybrid app, all five native features, voice, an AI that explains itself and asks first, a real backend with tests, live on web and Android. Architecture and the security, performance and scale answers are in the repo."
@@ -63,4 +65,4 @@ The API is stateless, so add instances. Doses are generated only for days that a
 The data is relational (people, medicines, schedules, doses), and we needed exact control over things like "insert today's doses unless they exist" and row locks when logging a dose. Plain SQL keeps that short and visible.
 
 **What would you build next?**
-Caregiver invites and alerts through FCM push, a pharmacist-reviewed interaction database, refill ordering, iOS, and more Indian languages for voice.
+Push alerts to family through FCM when a dose is missed, a pharmacist-reviewed interaction database, refill ordering, iOS, and more Indian languages for voice.

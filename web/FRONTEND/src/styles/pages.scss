@@ -1281,6 +1281,92 @@
   align-self: flex-start;
 }
 
+// Family
+.family-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  div {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .muted-text {
+    font-size: 14px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.invite-box {
+  padding: 18px;
+  border-radius: 14px;
+  border: 2px dashed var(--accent);
+  background: var(--surface-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.invite-code {
+  font-family: "Manrope", monospace;
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--accent-text);
+  text-align: center;
+}
+
+.link-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 520px;
+
+  h2 {
+    font-family: "Manrope", sans-serif;
+    font-size: 22px;
+  }
+}
+
+.field input.code-input {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.role-choice {
+  border: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  .login-form & label.choice {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 0 14px;
+  }
+
+  legend {
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+}
+
 // Caregiver
 .caregiver-card {
   display: flex;

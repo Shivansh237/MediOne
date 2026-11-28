@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { UserRound, Clock, Palette, Bell, Fingerprint, Mic, LogOut, Phone } from "lucide-react";
 
 import ProfileSection from "../components/profile/ProfileSection";
+import FamilySection from "../components/profile/FamilySection";
 import { useToast } from "../components/ui/Toast";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
@@ -164,6 +165,8 @@ function Profile() {
             </form>
           </ProfileSection>
         )}
+
+        {isElder && <FamilySection elderId={elderId} />}
 
         <ProfileSection icon={Palette} title="Display">
           <p className="setting-label">Colours</p>

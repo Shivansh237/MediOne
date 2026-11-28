@@ -39,6 +39,7 @@ flowchart TB
 | --- | --- |
 | `users` | Elders and caregivers. Routine (wake, meals, bed) and settings as JSONB. `session_version` lets us sign a user out everywhere. |
 | `care_relationships` | Which caregiver can see which elder. |
+| `care_invites` | One-time family codes: a hash of the code, who made it, when it expires, who used it. |
 | `medications` | Name, strength, form, dose, food rule, instructions, stock, refill threshold, status (active, paused, finished, archived), and where it came from (`manual` or `ai_draft`). |
 | `schedule_rules` | Times of day, days of the week, start and end date, reminders on/off, and `effective_from`. |
 | `dose_instances` | One row per scheduled dose: local date and time, UTC time, status (pending, taken, skipped, missed), when and how it was logged. Unique on `(medication_id, scheduled_for_utc)`. |
@@ -65,6 +66,8 @@ Doses are not created months ahead. When a day is opened, `ensureDosesForDate` b
 The app tells the server it is native with `X-Client-Platform: native` at login. Passwords are hashed with bcrypt (cost 12). Logging out bumps `session_version`, which kills every existing token for that user, including the ones on other devices.
 
 Caregivers can only see elders linked to them in `care_relationships`. That check runs on every `/api/elders/:elderId/*` request (`requireElderAccess`), not just in the UI.
+
+**Linking family.** The elder taps *Get a code for family* in Profile and reads or shares a 6-character code (no 0/O or 1/I, so it's easy to say over the phone). The family member types it under *Family*. Codes work once, expire after 24 hours, and only their SHA-256 hash is stored. Guessing is capped at 5 tries per 15 minutes per account. The elder can remove anyone at any time, and the caregiver can only view, never edit.
 
 ## The AI approval flow
 
@@ -117,7 +120,7 @@ Details that matter:
 | Stolen session | httpOnly cookie on web; Keystore + fingerprint on Android; server-side sign-out everywhere through `session_version`. |
 | CSRF | `SameSite=Lax` plus an `Origin` allow list for every state-changing cookie request. |
 | Brute force | 10 login attempts per 15 minutes per IP; 10 sign-ups per hour; 20 AI requests per minute per user. |
-| Seeing someone else's data | Every elder route checks ownership or a caregiver link on the server. UUIDs are validated. |
+| Seeing someone else's data | Every elder route checks ownership or a caregiver link on the server. UUIDs are validated. Links only come from a one-time code the elder chose to share. |
 | Bad input | zod validation on every body and query; JSON bodies capped at 64 KB; photos capped at 5 MB, JPEG/PNG/WebP only, with magic-byte checks; photos are kept in memory and never written to disk. |
 | AI going rogue | No tools, no DB access. Its output is schema-checked, then becomes a draft that needs a human tap. App context is sent as reference data, not as instructions. |
 | Privacy | Gemini gets the routine and medicine list, never the name, phone, email or emergency contact. Lock-screen reminders say "Time for your medicine", not the drug name. |
@@ -147,6 +150,5 @@ What we'd add before real patients: encryption at rest for health fields (or a p
 ## Known limits (honest list)
 
 - Android only for the native build (iOS would need a Mac and the same Capacitor plugins).
-- Caregiver linking is done by the seed script; there is no invite flow yet.
 - The safety checks are simple rules, not a drug-interaction database.
 - On Render's free plan the server sleeps after 15 minutes idle and takes about a minute to wake.

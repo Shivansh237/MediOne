@@ -24,7 +24,7 @@ Common codes: `VALIDATION_ERROR` (400, with `details`), `INVALID_CREDENTIALS` an
 | Method | Path | Body | Returns |
 | --- | --- | --- | --- |
 | POST | `/login` | `{ email, password }` | `{ role, user }` and the cookie. Native clients also get `token` (30 days). 10 tries / 15 min. |
-| POST | `/register` | `{ displayName, email, password, timezone? }` | `201 { role, user }`. Creates an elder account. |
+| POST | `/register` | `{ displayName, email, password, timezone?, role? }` | `201 { role, user }`. `role` is `ELDER` (default) or `CAREGIVER`. |
 | POST | `/logout` | — | Signs out on every device (bumps the session version). |
 | GET | `/me` | — | The signed-in user. |
 | PATCH | `/me` | Any of `displayName`, `phone`, `emergencyContactName`, `emergencyContactPhone`, `timezone`, `routine { wake, breakfast, lunch, dinner, bed }`, `settings { theme, textSize, reminders, voiceLanguage, biometricLock, caregiverLock }` | The updated user. Settings are merged, not replaced. |
@@ -73,11 +73,21 @@ The elder themselves, or a linked caregiver, can call these. Everyone else gets 
 
 Each draft entry from the server carries the "why": `sourceEvidence` (the words it was based on), `suggestedTimes`, `suggestionBasis` (`explicit`, `routine` or `none`), `suggestionReason`, `confidence`, and `matchedMedicationId` / `matchedTimes` when it matches a saved medicine. The draft also has `flags`: `{ level: caution|info, code, medicines[], message }`.
 
+### Family access (elder only)
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/family` | `{ caregivers: [{ id, displayName, email, phone, linkedAt }] }` |
+| POST | `/family/invite` | `201 { code, expiresAt }`. A 6-character code, valid once for 24 hours. Making a new code cancels the old one. Only a hash is stored. |
+| DELETE | `/family/:caregiverId` | Removes that caregiver's access straight away. |
+
 ## Caregiver: `/api/caregiver`
 
-| Method | Path | Returns |
-| --- | --- | --- |
-| GET | `/elders` | Each linked elder with today's progress, next dose, 7-day adherence, missed doses and refill alerts. |
+| Method | Path | Body | Notes |
+| --- | --- | --- | --- |
+| GET | `/elders` | — | Each linked elder with today's progress, next dose, 7-day adherence, missed doses and refill alerts. |
+| POST | `/link` | `{ code }` | Links to the elder who made the code. Spaces and lower case are fine. 404 `INVALID_CODE`, 410 `CODE_EXPIRED`. 5 tries / 15 min per account. |
+| DELETE | `/elders/:elderId` | — | Stop following that elder. |
 
 ## Plain AI chat: `/api/ai`
 

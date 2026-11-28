@@ -35,5 +35,12 @@ export const medicationService = {
     api.post(`${base(elderId)}/drafts/${draftId}/approve`, { entries }),
   discardDraft: (elderId, draftId) => api.post(`${base(elderId)}/drafts/${draftId}/discard`),
 
+  // Family access
+  family: (elderId) => api.get(`${base(elderId)}/family`),
+  createInvite: (elderId) => api.post(`${base(elderId)}/family/invite`),
+  removeCaregiver: (elderId, caregiverId) => api.delete(`${base(elderId)}/family/${caregiverId}`),
+
   caregiverElders: () => api.get('/api/caregiver/elders'),
+  linkElder: (code) => api.post('/api/caregiver/link', { code }),
+  unlinkElder: (elderId) => api.delete(`/api/caregiver/elders/${elderId}`),
 };

@@ -6,7 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 export default function RegisterPage() {
   const { register } = useAuth();
   const navigate = useNavigate();
-  const [form, setForm] = useState({ displayName: '', email: '', password: '' });
+  const [form, setForm] = useState({ displayName: '', email: '', password: '', role: 'ELDER' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -19,7 +19,7 @@ export default function RegisterPage() {
     try {
       const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
       await register({ ...form, timezone });
-      navigate('/elder/medicines/new', { replace: true });
+      navigate(form.role === 'CAREGIVER' ? '/caregiver/dashboard' : '/elder/medicines/new', { replace: true });
     } catch (err) {
       setError(err?.message || 'Could not create the account.');
     } finally {
@@ -34,10 +34,26 @@ export default function RegisterPage() {
           <HeartPulse size={28} />
           <h1>Create your account</h1>
         </div>
-        <p className="muted-text">It takes a minute. Next, you'll add your first medicine.</p>
+        <p className="muted-text">
+          {form.role === 'CAREGIVER'
+            ? "It takes a minute. Next, you'll enter the code your family member gives you."
+            : "It takes a minute. Next, you'll add your first medicine."}
+        </p>
 
         <form onSubmit={handleSubmit} className="login-form">
           {error && <p className="login-error" role="alert">{error}</p>}
+          <fieldset className="role-choice">
+            <legend>I am</legend>
+            {[
+              ['ELDER', 'Looking after my own medicines'],
+              ['CAREGIVER', 'Helping a family member'],
+            ].map(([value, label]) => (
+              <label key={value} className={`choice ${form.role === value ? 'selected' : ''}`}>
+                <input type="radio" name="role" value={value} checked={form.role === value} onChange={set('role')} />
+                {label}
+              </label>
+            ))}
+          </fieldset>
           <label>
             Your name
             <input value={form.displayName} onChange={set('displayName')} required autoComplete="name" />
