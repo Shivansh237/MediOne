@@ -47,6 +47,7 @@ app.use(
   })
 );
 app.use(express.json({ limit: '64kb' }));
+app.use(express.urlencoded({ extended: true, limit: '64kb' }));
 app.use(cookieParser());
 app.use(verifyOrigin);
 

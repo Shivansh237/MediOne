@@ -1,1 +1,4 @@
 *.bundle
+
+# Legacy root web folder after reorganization into Pixll/
+web/

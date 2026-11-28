@@ -159,11 +159,11 @@ router.get(
 // prescription), but the app's saved medicines are given as context and any
 // schedule proposal is stored as a pending draft.
 router.post('/assistant/chat', aiLimiter, uploadPrescription, validatePrescriptionImage, async (req, res) => {
-  const message = typeof req.body.message === 'string' ? req.body.message.trim() : '';
+  const message = typeof req.body?.message === 'string' ? req.body.message.trim() : '';
   let history = [];
-  if (req.body.history) {
+  if (req.body?.history) {
     try {
-      history = JSON.parse(req.body.history);
+      history = typeof req.body.history === 'string' ? JSON.parse(req.body.history) : req.body.history;
     } catch {
       throw badRequest('Invalid conversation history.');
     }
