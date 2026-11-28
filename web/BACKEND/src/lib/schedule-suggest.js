@@ -99,15 +99,22 @@ export function suggestTimes(entry, routine = DEFAULT_ROUTINE) {
 // "1 tablet", "½ tab", "10 ml" -> { quantity, unit }
 export function parseDose(text = '') {
   const cleaned = text.toLowerCase().replace('½', '0.5').replace('¼', '0.25');
-  const match = cleaned.match(/(\d+(?:\.\d+)?)\s*(tablets?|tabs?|capsules?|caps?|ml|drops?|puffs?|units?|sachets?)?/);
+  const match = cleaned.match(
+    /(\d+(?:\.\d+)?)\s*(tablespoons?|tbsp|teaspoons?|tsp|spoons?|tablets?|tabs?|capsules?|caps?|ml|drops?|puffs?|units?|sachets?)?/
+  );
   if (!match) return { quantity: 1, unit: 'tablet' };
   const quantity = Number(match[1]) || 1;
   const raw = match[2] || 'tablet';
-  const unit = raw.startsWith('tab')
-    ? 'tablet'
-    : raw.startsWith('cap')
-      ? 'capsule'
-      : raw.replace(/s$/, '');
+  // Syrups are usually measured in spoons: "2 tsp", "1 teaspoon".
+  const unit = /^(tablespoon|tbsp)/.test(raw)
+    ? 'tablespoon'
+    : /^(teaspoon|tsp|spoon)/.test(raw)
+      ? 'teaspoon'
+      : raw.startsWith('tab')
+        ? 'tablet'
+        : raw.startsWith('cap')
+          ? 'capsule'
+          : raw.replace(/s$/, '');
   return { quantity: quantity > 0 && quantity <= 100 ? quantity : 1, unit };
 }
 

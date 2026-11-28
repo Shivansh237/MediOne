@@ -946,6 +946,41 @@
   }
 }
 
+.answer {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.answer-part {
+  h4 {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 6px;
+    font-size: 15px;
+    letter-spacing: 0.02em;
+    color: var(--accent-text);
+  }
+
+  ul {
+    padding-left: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &.doctor {
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--bad);
+
+    h4 {
+      color: var(--bad);
+    }
+  }
+}
+
 .sent-image {
   max-width: 220px;
   border-radius: 12px;

@@ -30,6 +30,8 @@ describe('time suggestions', () => {
   it('parses doses', () => {
     expect(parseDose('1 tablet')).toEqual({ quantity: 1, unit: 'tablet' });
     expect(parseDose('½ tab')).toEqual({ quantity: 0.5, unit: 'tablet' });
+    expect(parseDose('3 teaspoons')).toEqual({ quantity: 3, unit: 'teaspoon' });
+    expect(parseDose('2 tsp')).toEqual({ quantity: 2, unit: 'teaspoon' });
     expect(parseDose('10 ml')).toEqual({ quantity: 10, unit: 'ml' });
   });
 });

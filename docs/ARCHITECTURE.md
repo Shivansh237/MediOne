@@ -105,6 +105,7 @@ Details that matter:
 - **Existing medicines are protected.** If a draft entry matches a saved medicine, approval can only change its times, food rule and instructions. Dose and strength stay as saved.
 - **The approve endpoint is the only write path.** Drafts expire after 24 hours (410), and an approved or discarded draft can't be approved again (409).
 - **Safety checks never say "safe".** They raise questions only: food rules that clash at one time, more than four tablets at once, the same medicine twice, a time moved by more than four hours, missing instructions, or text the AI marked as hard to read. Urgent warnings from Gemini (chest pain, overdose) are shown in red with "call a doctor".
+- **Every answer has the same shape.** The server asks for a short *Summary*, *What may help* (simple self-care, never doses) and *See a doctor if* (warning signs, with urgent ones flagged in red), and the app shows them under those headings. If someone names a medicine they want to add, it comes back as an "Add to your medicines?" draft card, even when the model forgets to propose it, but only for medicines not already saved. Nothing is added until they choose a time and tap Add.
 - **Every approval is audited** with who approved it and which draft it came from.
 
 ## Offline

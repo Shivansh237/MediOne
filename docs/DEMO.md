@@ -30,7 +30,8 @@
    - a **question for your pharmacist**: "This moves Amlodipine by 6.5 hours…".
 3. Say: "Nothing has changed yet. The AI can't write to her medicines." Edit one time, untick one medicine.
 4. Tap **Approve and set reminders**. Go to Medicines: the new times are there, and the phone reminders were rescheduled.
-5. (If time) Send a **prescription photo**. It lists each medicine with how sure it is and asks about anything it couldn't read.
+5. Type: *"I have a cold and fever, I want to add Honeytus cough syrup."* The answer shows **What I understood**, **What may help**, **See a doctor if** (in red), plus an **Add to your medicines?** card. Choose a time and tap Add.
+6. (If time) Send a **prescription photo**. It lists each medicine with how sure it is and asks about anything it couldn't read.
 
 ## 4. Family view (30 s), on the laptop
 

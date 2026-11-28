@@ -88,15 +88,19 @@ function DraftReview({ draft, onDone }) {
   }
 
   const draftEntry = (i) => draft.entries[i];
+  // Only new medicines (nothing matched what's saved): this is an "add" offer.
+  const addingNew = draft.entries.every((e) => !e.matchedMedicationId);
 
   return (
     <div className="draft-card">
       <div className="draft-head">
         <ClipboardCheck size={22} />
         <div>
-          <strong>Check this schedule before saving</strong>
+          <strong>{addingNew ? "Add to your medicines?" : "Check this schedule before saving"}</strong>
           <p className="muted-text small">
-            Nothing changes until you press Approve. You can change any time.
+            {addingNew
+              ? "Check the dose, choose a time, then tap Add. Ask your pharmacist first if it's new for you."
+              : "Nothing changes until you press Approve. You can change any time."}
           </p>
         </div>
       </div>
@@ -191,7 +195,7 @@ function DraftReview({ draft, onDone }) {
           Not now
         </button>
         <button className="primary-button big" onClick={approve} disabled={state === "saving"}>
-          {state === "saving" ? "Saving…" : "Approve and set reminders"}
+          {state === "saving" ? "Saving…" : addingNew ? "Add to my medicines" : "Approve and set reminders"}
         </button>
       </div>
     </div>

@@ -1,4 +1,4 @@
-import { Volume2, AlertTriangle, Info, CircleHelp, ShieldAlert } from "lucide-react";
+import { Volume2, AlertTriangle, Info, CircleHelp, ShieldAlert, MessageSquareText, HeartPulse, Stethoscope } from "lucide-react";
 import DraftReview from "./DraftReview";
 import { readAloud } from "../../services/native/speech";
 
@@ -65,6 +65,45 @@ function Warnings({ warnings }) {
   );
 }
 
+// The reply laid out as: what we understood, what may help, when to see a doctor.
+function AnswerSections({ sections }) {
+  return (
+    <div className="answer">
+      <div className="answer-part">
+        <h4>
+          <MessageSquareText size={17} aria-hidden="true" /> What I understood
+        </h4>
+        <p>{sections.summary}</p>
+      </div>
+      {sections.care.length > 0 && (
+        <div className="answer-part">
+          <h4>
+            <HeartPulse size={17} aria-hidden="true" /> What may help
+          </h4>
+          <ul>
+            {sections.care.map((item, i) => (
+              <li key={i}>{item}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {sections.doctor.length > 0 && (
+        <div className="answer-part doctor">
+          <h4>
+            <Stethoscope size={17} aria-hidden="true" /> See a doctor if
+          </h4>
+          <ul>
+            {sections.doctor.map((item, i) => (
+              <li key={i}>{item}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {sections.more.length > 0 && <p className="reply">{sections.more.join("\n")}</p>}
+    </div>
+  );
+}
+
 function ChatMessage({ message, language, onDraftDone }) {
   if (message.role === "user") {
     return (
@@ -76,9 +115,10 @@ function ChatMessage({ message, language, onDraftDone }) {
   }
 
   const r = message.result;
+  const s = r?.sections;
   return (
     <div className="chat-bubble assistant">
-      <p className="reply">{message.content}</p>
+      {s ? <AnswerSections sections={s} /> : <p className="reply">{message.content}</p>}
       <button className="read-aloud" onClick={() => readAloud(message.content, language)}>
         <Volume2 size={16} /> Read aloud
       </button>
