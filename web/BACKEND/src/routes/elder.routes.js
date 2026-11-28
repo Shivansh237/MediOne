@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { validate } from '../middleware/validate.js';
 import { aiLimiter } from '../middleware/rate-limits.js';
 import { uploadPrescription, validatePrescriptionImage } from '../middleware/upload.middleware.js';
-import { badRequest } from '../lib/errors.js';
+import { badRequest, forbidden } from '../lib/errors.js';
 import { localToday } from '../lib/time.js';
 import {
   createMedication,
@@ -35,6 +35,7 @@ import {
   listDrafts,
 } from '../services/draft-service.js';
 import { chatAboutMedicines } from '../services/assistant-service.js';
+import { createInvite, listFamily, unlink } from '../services/family-service.js';
 
 // Mounted at /api/elders/:elderId behind requireAuth + requireElderAccess,
 // so req.elder is always the elder whose records are being read or changed.
@@ -188,6 +189,28 @@ router.post('/drafts/:draftId/approve', validate(approveDraftSchema), async (req
 
 router.post('/drafts/:draftId/discard', async (req, res) => {
   res.json(await discardDraft(req.elder, uuid.parse(req.params.draftId), req.user.id));
+});
+
+// Family: only the elder decides who can see their day.
+function elderOnly(req) {
+  if (req.user.role !== 'ELDER') throw forbidden('Only the account owner can manage family access.');
+}
+
+router.get('/family', async (req, res) => {
+  elderOnly(req);
+  res.json({ caregivers: await listFamily(req.elder.id) });
+});
+
+router.post('/family/invite', async (req, res) => {
+  elderOnly(req);
+  res.status(201).json(await createInvite(req.elder, req.user.id));
+});
+
+router.delete('/family/:caregiverId', async (req, res) => {
+  elderOnly(req);
+  const caregiverId = uuid.parse(req.params.caregiverId);
+  await unlink({ caregiverId, elderId: req.elder.id, actorId: req.user.id });
+  res.json({ ok: true });
 });
 
 export default router;

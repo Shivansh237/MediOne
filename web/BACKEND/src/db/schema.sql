@@ -124,3 +124,16 @@ CREATE TABLE IF NOT EXISTS audit_events (
   created_at    timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS audit_events_entity_idx ON audit_events (entity_type, entity_id);
+
+-- One-time codes an elder shares so a family member can follow their day.
+-- Only a hash of the code is stored.
+CREATE TABLE IF NOT EXISTS care_invites (
+  id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  elder_id    uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  code_hash   text NOT NULL UNIQUE,
+  expires_at  timestamptz NOT NULL,
+  used_by     uuid REFERENCES users(id) ON DELETE SET NULL,
+  used_at     timestamptz,
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS care_invites_elder_idx ON care_invites (elder_id);

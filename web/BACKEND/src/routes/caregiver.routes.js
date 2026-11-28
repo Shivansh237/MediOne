@@ -1,6 +1,10 @@
 import { Router } from 'express';
 import { query } from '../lib/db.js';
+import { z } from 'zod';
 import { getDashboard } from '../services/dose-service.js';
+import { acceptInvite, unlink } from '../services/family-service.js';
+import { validate } from '../middleware/validate.js';
+import { linkLimiter } from '../middleware/rate-limits.js';
 
 const router = Router();
 
@@ -44,6 +48,17 @@ router.get('/elders', async (req, res) => {
   );
 
   res.json(elders);
+});
+
+// Link to an elder with the code they shared.
+router.post('/link', linkLimiter, validate(z.object({ code: z.string().trim().min(1).max(20) })), async (req, res) => {
+  res.status(201).json(await acceptInvite(req.user.id, req.valid.body.code));
+});
+
+router.delete('/elders/:elderId', async (req, res) => {
+  const elderId = z.string().uuid().parse(req.params.elderId);
+  await unlink({ caregiverId: req.user.id, elderId, actorId: req.user.id });
+  res.json({ ok: true });
 });
 
 export default router;

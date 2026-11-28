@@ -25,6 +25,8 @@ const RegisterSchema = z.object({
   email: z.string().trim().email('Please enter a valid email'),
   password: z.string().min(8, 'Use at least 8 characters').max(200),
   timezone: z.string().refine(isValidTimezone, 'Unknown timezone').optional(),
+  // Someone managing their own medicines, or a family member helping them.
+  role: z.enum(['ELDER', 'CAREGIVER']).default('ELDER'),
 });
 
 const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
@@ -86,7 +88,7 @@ router.post('/login', loginLimiter, async (req, res) => {
 });
 
 router.post('/register', registerLimiter, validate(RegisterSchema), async (req, res) => {
-  const user = await createUser({ ...req.valid.body, role: 'ELDER' });
+  const user = await createUser(req.valid.body);
   res.status(201);
   return startSession(req, res, user);
 });
