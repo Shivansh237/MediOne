@@ -18,7 +18,11 @@ export function describeContext(elder, medications) {
     const times = m.schedule?.times?.join(', ') || 'no times set';
     const strength = m.strength ? ` ${m.strength}` : '';
     const note = m.instructions ? ` Instructions: "${m.instructions}".` : '';
-    return `${i + 1}. ${m.name}${strength}: ${m.doseQuantity} ${m.doseUnit} at ${times}, ${FOOD_LABEL[m.foodTiming]}.${note}`;
+    const stock =
+      m.quantityRemaining == null
+        ? ''
+        : ` Stock: ${m.quantityRemaining} left${m.supply.daysLeft != null ? `, about ${m.supply.daysLeft} days` : ''}.`;
+    return `${i + 1}. ${m.name}${strength}: ${m.doseQuantity} ${m.doseUnit} at ${times}, ${FOOD_LABEL[m.foodTiming]}.${note}${stock}`;
   });
 
   return [
