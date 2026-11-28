@@ -3,6 +3,8 @@ import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { verifyOrigin } from './middleware/verify-origin.js';
 import authRoutes from './routes/auth.routes.js';
+import medicationRoutes from './routes/medication.routes.js';
+import doseRoutes from './routes/dose.routes.js';
 import prisma from './lib/prisma.js';
 
 const app = express();
@@ -13,6 +15,8 @@ app.use(cookieParser());
 app.use(verifyOrigin);
 
 app.use('/api/auth', authRoutes);
+app.use('/api/medications', medicationRoutes);
+app.use('/api/doses', doseRoutes);
 
 app.get('/health', (req, res) => {
   res.json({ status: 'ok' });

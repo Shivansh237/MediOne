@@ -606,3 +606,991 @@
     width: 100%;
   }
 }
+
+
+/* ==========================================================================
+   Medication Management, Schedule, Modals & Forms
+   ========================================================================== */
+
+/* Modals */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-container {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  animation: modalIn 0.2s ease-out;
+}
+
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+
+  h3 {
+    font-family: "Manrope", sans-serif;
+    font-size: 19px;
+    font-weight: 700;
+  }
+}
+
+.modal-close-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  transition: 0.2s;
+
+  &:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+}
+
+.modal-body {
+  padding: 24px;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+/* Medication Form */
+.med-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+
+  .form-error-banner {
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: rgba(220, 53, 69, 0.15);
+    border: 1px solid rgba(220, 53, 69, 0.3);
+    color: #ff6b6b;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+
+    label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 0.2px;
+    }
+
+    .field-hint {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: -3px;
+    }
+
+    input,
+    textarea {
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+
+      &:focus {
+        border-color: var(--accent);
+      }
+    }
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .preset-times-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+
+    .preset-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .preset-pill {
+      font-size: 11px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-hover);
+      color: var(--text);
+      transition: 0.15s;
+
+      &:hover,
+      &.selected {
+        background: var(--accent);
+        color: var(--button-text);
+        border-color: var(--accent);
+        font-weight: 700;
+      }
+    }
+  }
+
+  .selected-times-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+
+    .time-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 9px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+
+      .remove-time-btn {
+        background: none;
+        border: none;
+        color: var(--text-secondary);
+        display: grid;
+        place-items: center;
+        padding: 2px;
+        border-radius: 4px;
+
+        &:hover {
+          color: #ff6b6b;
+          background: rgba(255, 107, 107, 0.15);
+        }
+      }
+    }
+  }
+
+  .custom-time-row {
+    display: flex;
+    gap: 10px;
+
+    input[type="time"] {
+      padding: 9px 12px;
+    }
+  }
+
+  .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 10px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+}
+
+/* Safety Guideline Banner */
+.safety-alert-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 18px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  margin-bottom: 24px;
+
+  .safety-icon {
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .safety-text {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+
+    strong {
+      color: var(--text);
+    }
+  }
+}
+
+/* Toolbar */
+.meds-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+
+  .search-input-wrapper {
+    position: relative;
+    flex: 1;
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-secondary);
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 14px 12px 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+
+      &:focus {
+        border-color: var(--accent);
+      }
+    }
+  }
+
+  .filter-toggle-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 18px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+    transition: 0.2s;
+
+    &:hover,
+    &.active {
+      background: var(--surface-hover);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    &.active {
+      color: var(--accent);
+    }
+  }
+}
+
+/* Medication Cards Grid */
+.medications-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 18px;
+}
+
+.medication-card {
+  padding: 22px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  transition: transform 0.2s, border-color 0.2s;
+
+  &:hover {
+    border-color: var(--accent-soft);
+    transform: translateY(-2px);
+  }
+
+  &.low-stock-border {
+    border-left: 4px solid var(--accent);
+  }
+
+  .med-card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .med-icon-badge {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    background: var(--gradient);
+    color: var(--button-text);
+    flex-shrink: 0;
+  }
+
+  .med-title-area {
+    flex: 1;
+
+    .med-name-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+
+      h4 {
+        font-family: "Manrope", sans-serif;
+        font-size: 17px;
+        font-weight: 700;
+      }
+
+      .med-strength-tag {
+        font-size: 11px;
+        font-weight: 700;
+        padding: 3px 8px;
+        border-radius: 6px;
+        background: var(--surface-soft);
+        color: var(--accent);
+        border: 1px solid var(--border);
+      }
+    }
+
+    .med-instructions {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+  }
+
+  .med-actions {
+    display: flex;
+    gap: 6px;
+
+    .icon-action-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-hover);
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      transition: 0.15s;
+
+      &:hover {
+        color: var(--text);
+        background: var(--surface-soft);
+      }
+
+      &.danger:hover {
+        color: #ff6b6b;
+        background: rgba(255, 107, 107, 0.15);
+        border-color: rgba(255, 107, 107, 0.3);
+      }
+    }
+  }
+
+  .med-card-details {
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .med-timing-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    .timing-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 7px;
+      background: var(--surface-hover);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+    }
+  }
+
+  .med-stock-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+
+    .stock-info {
+      display: flex;
+      gap: 6px;
+
+      .stock-label {
+        color: var(--text-secondary);
+      }
+
+      .stock-count.critical {
+        color: #e4ae18;
+        font-weight: 700;
+      }
+    }
+
+    .stock-alert-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #e4ae18;
+      background: rgba(244, 197, 66, 0.12);
+      padding: 3px 8px;
+      border-radius: 6px;
+
+      .quick-refill-btn {
+        background: var(--accent);
+        color: var(--button-text);
+        border: none;
+        padding: 2px 7px;
+        border-radius: 5px;
+        font-size: 10px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+    }
+
+    .stock-ok-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: #51cf66;
+    }
+  }
+}
+
+.empty-meds-card {
+  grid-column: 1 / -1;
+  padding: 48px 24px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+
+  .empty-icon {
+    color: var(--text-secondary);
+    opacity: 0.5;
+    margin-bottom: 8px;
+  }
+}
+
+/* ==========================================================================
+   Dashboard Interactive Components Enhancements
+   ========================================================================== */
+
+.dose-strength-badge {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: var(--surface-soft);
+  color: var(--accent);
+}
+
+.dose-instruction-text {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.take-dose-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.skip-dose-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: var(--surface-hover);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+
+  &:hover {
+    color: var(--text);
+  }
+}
+
+.safety-disclaimer-micro {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 14px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.empty-next-dose {
+  text-align: center;
+  padding: 36px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  .all-done-badge {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    background: var(--gradient);
+    color: var(--button-text);
+    display: grid;
+    place-items: center;
+    margin-bottom: 14px;
+  }
+}
+
+.timeline-right-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.timeline-take-quick-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--button-text);
+  border: none;
+  cursor: pointer;
+  transition: opacity 0.15s;
+
+  &:hover {
+    opacity: 0.9;
+  }
+}
+
+.timeline-done-pill {
+  font-size: 10px;
+  font-weight: 700;
+  color: #51cf66;
+  background: rgba(81, 207, 102, 0.15);
+  padding: 2px 7px;
+  border-radius: 5px;
+}
+
+.timeline-skipped-pill {
+  font-size: 10px;
+  font-weight: 700;
+  color: #ff922b;
+  background: rgba(255, 146, 43, 0.15);
+  padding: 2px 7px;
+  border-radius: 5px;
+}
+
+.refill-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  padding: 8px 14px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--text);
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--accent);
+  }
+}
+
+/* ==========================================================================
+   History & Adherence Trends
+   ========================================================================== */
+
+.history-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 20px;
+
+  .stat-icon-wrapper {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+
+    &.success {
+      background: rgba(81, 207, 102, 0.15);
+      color: #51cf66;
+    }
+    &.info {
+      background: var(--surface-soft);
+      color: var(--accent);
+    }
+    &.warning {
+      background: rgba(255, 146, 43, 0.15);
+      color: #ff922b;
+    }
+  }
+
+  .stat-info {
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-family: "Manrope", sans-serif;
+      font-weight: 800;
+      margin: 2px 0;
+    }
+
+    .stat-subtext {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+  }
+}
+
+.history-filter-pills {
+  display: flex;
+  gap: 8px;
+
+  .filter-pill {
+    padding: 6px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-hover);
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s;
+
+    &:hover,
+    &.active {
+      background: var(--accent);
+      color: var(--button-text);
+      border-color: var(--accent);
+    }
+  }
+}
+
+.history-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.history-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px;
+  background: var(--surface-hover);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+
+  .history-marker {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+
+    &.taken {
+      background: rgba(81, 207, 102, 0.15);
+      color: #51cf66;
+    }
+    &.skipped {
+      background: rgba(255, 146, 43, 0.15);
+      color: #ff922b;
+    }
+  }
+
+  .history-body {
+    flex: 1;
+
+    .history-top-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+
+      .med-name {
+        font-size: 15px;
+      }
+
+      .status-badge {
+        font-size: 10px;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 5px;
+
+        &.taken {
+          background: rgba(81, 207, 102, 0.18);
+          color: #51cf66;
+        }
+        &.skipped {
+          background: rgba(255, 146, 43, 0.18);
+          color: #ff922b;
+        }
+      }
+    }
+
+    .history-meta {
+      display: flex;
+      gap: 8px;
+      margin-top: 5px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .history-note {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-style: italic;
+    }
+  }
+}
+
+/* ==========================================================================
+   Caregiver Portal Dashboard
+   ========================================================================== */
+
+.elder-summary-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 22px;
+  margin-bottom: 22px;
+
+  .elder-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    background: var(--gradient);
+    color: var(--button-text);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .elder-details {
+    .elder-name-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+
+      h3 {
+        font-size: 18px;
+        font-family: "Manrope", sans-serif;
+      }
+
+      .active-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11px;
+        font-weight: 700;
+        color: #51cf66;
+        background: rgba(81, 207, 102, 0.15);
+        padding: 3px 9px;
+        border-radius: 6px;
+      }
+    }
+  }
+}
+
+.caregiver-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.caregiver-metric {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+
+  .metric-icon {
+    &.adherence {
+      color: #51cf66;
+    }
+    &.doses {
+      color: var(--accent);
+    }
+    &.refills {
+      color: #ff922b;
+    }
+  }
+
+  h2 {
+    font-size: 24px;
+    font-family: "Manrope", sans-serif;
+    margin: 3px 0;
+  }
+
+  .metric-hint {
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+}
+
+.urgent-caregiver-alert {
+  padding: 20px;
+  border-left: 4px solid #ff922b;
+  margin-bottom: 22px;
+
+  .alert-header {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-bottom: 12px;
+
+    .warning-icon {
+      color: #ff922b;
+      margin-top: 2px;
+    }
+  }
+
+  .urgent-meds-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-left: 32px;
+
+    .urgent-med-item {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+
+      span {
+        color: #ff922b;
+        font-weight: 700;
+      }
+    }
+  }
+}
+
+.caregiver-dose-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+
+  .caregiver-dose-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    background: var(--surface-hover);
+    border: 1px solid var(--border);
+
+    .dose-time-col {
+      min-width: 80px;
+      font-size: 13px;
+    }
+
+    .dose-info-col {
+      flex: 1;
+
+      strong {
+        font-size: 14px;
+      }
+
+      p {
+        font-size: 12px;
+        color: var(--text-secondary);
+      }
+    }
+
+    .dose-status-col {
+      .status-pill {
+        font-size: 11px;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 6px;
+
+        &.taken {
+          background: rgba(81, 207, 102, 0.18);
+          color: #51cf66;
+        }
+        &.skipped {
+          background: rgba(255, 146, 43, 0.18);
+          color: #ff922b;
+        }
+        &.pending {
+          background: var(--surface-soft);
+          color: var(--text-secondary);
+        }
+      }
+    }
+  }
+}
