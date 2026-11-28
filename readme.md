@@ -137,7 +137,7 @@ On first use the app asks for notifications and microphone. To try reminders qui
 `render.yaml` sets up one web service and one Postgres database.
 
 1. On Render, choose **New → Blueprint** and pick this repo.
-2. Fill in `GEMINI_API_KEY`, `DEMO_ELDER_PASSWORD` and `DEMO_CAREGIVER_PASSWORD` when asked.
+2. Fill in `GEMINI_API_KEY`, `DEMO_ELDER_PASSWORD` and `DEMO_CAREGIVER_PASSWORD` when asked. For one-tap **Try as Lakshmi / Arjun** buttons on the sign-in page, also set `VITE_DEMO_ELDER_PASSWORD` and `VITE_DEMO_CAREGIVER_PASSWORD` to the same two passwords (leave them empty to hide the buttons).
 3. After the first deploy, seed the demo from your laptop using the database's **External** connection string:
 
    ```cmd

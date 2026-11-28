@@ -29,6 +29,12 @@ services:
         sync: false
       - key: DEMO_CAREGIVER_PASSWORD
         sync: false
+      # Optional: set these to the same demo passwords to show one-tap
+      # "Try as Lakshmi / Arjun" buttons on the sign-in page.
+      - key: VITE_DEMO_ELDER_PASSWORD
+        sync: false
+      - key: VITE_DEMO_CAREGIVER_PASSWORD
+        sync: false
 
 databases:
   - name: medione-db

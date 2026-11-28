@@ -1338,6 +1338,20 @@
   }
 }
 
+.demo-logins {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: center;
+
+  .secondary-button {
+    width: 100%;
+    justify-content: center;
+    gap: 8px;
+  }
+}
+
 .login-demo {
   margin-top: 8px;
   text-align: center;
