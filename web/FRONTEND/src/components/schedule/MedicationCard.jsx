@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Clock3, Pencil, PackagePlus, Pause, Play, Archive, CircleCheck, Sparkles } from "lucide-react";
+import { Clock3, Pencil, PackagePlus, Pause, Play, Archive, CircleCheck, Sparkles, Trash2 } from "lucide-react";
 import { formatTime } from "../../utils/formatTime";
 import { FOOD_TIMING, MED_STATUS } from "../../utils/constants";
 
@@ -13,7 +13,7 @@ function supplyText(med) {
     : `${med.quantityRemaining} ${unit} left · about ${days} ${days === 1 ? "day" : "days"}`;
 }
 
-function MedicationCard({ med, onStatus, onRefill, readOnly = false }) {
+function MedicationCard({ med, onStatus, onRefill, onDelete, readOnly = false }) {
   const [refilling, setRefilling] = useState(false);
   const [amount, setAmount] = useState(30);
   const days = med.schedule?.daysOfWeek?.includes("EVERY_DAY")
@@ -104,7 +104,13 @@ function MedicationCard({ med, onStatus, onRefill, readOnly = false }) {
           )}
           {med.status !== "ARCHIVED" && (
             <button className="secondary-button quiet" onClick={() => onStatus(med, "ARCHIVED")}>
-              <Archive size={17} /> Archive
+              <Archive size={17} /> Remove
+            </button>
+          )}
+          {/* Only for mistakes: the server refuses once any dose is recorded. */}
+          {med.canDelete && onDelete && (
+            <button className="small-button delete-button" onClick={() => onDelete(med)}>
+              <Trash2 size={16} /> Delete
             </button>
           )}
         </footer>

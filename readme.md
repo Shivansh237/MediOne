@@ -20,7 +20,7 @@ Lakshmi is 68 and takes four medicines a day. She forgets the afternoon tablet, 
 | Push notifications | Dose reminders are scheduled on the phone itself, so they ring with no internet. The lock screen never shows medicine names. Buttons on the reminder: **I took it** / **Remind me in 10 min**. |
 | Agentic AI with "why" + user approval | Gemini reads a prescription photo or a question and returns a proposal. The server turns it into a draft with suggested times from the user's routine, the evidence it used, and safety questions. Only `POST /drafts/:id/approve` (after the user taps Approve) writes anything. |
 | Voice input on mobile | Tap the mic and speak. Uses Android speech recognition in the app, the Web Speech API in Chrome. Replies can be read aloud. |
-| Backend + database | Node 22, Express 5, PostgreSQL 16 with plain SQL. 48 API tests. |
+| Backend + database | Node 22, Express 5, PostgreSQL 16 with plain SQL. 50 API tests. |
 | Live demo on mobile and web | One Render deploy serves the web app and the API the APK talks to. |
 
 Also in the box: refill alerts with days left, adherence history (7 and 30 days), missed-dose detection, an audit trail of every change, and a **family view**. Lakshmi taps *Get a code for family*, her son types the 6-character code, and he can follow her day (taken, missed, running low) without being able to change anything. She can remove him at any time.

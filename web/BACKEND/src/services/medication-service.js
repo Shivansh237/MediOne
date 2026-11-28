@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { query, withTransaction } from '../lib/db.js';
-import { notFound } from '../lib/errors.js';
+import { HttpError, notFound } from '../lib/errors.js';
 import { localToday } from '../lib/time.js';
 import { recordAudit } from './audit-service.js';
 
@@ -75,9 +75,13 @@ export const listQuerySchema = z.object({
   search: z.string().trim().max(60).optional(),
 });
 
+// has_history: at least one dose was marked taken or skipped. Those medicines
+// can be removed (archived) but never deleted, so the record stays.
 const SELECT_MEDICATION = `
   SELECT m.*, s.times, s.days_of_week, s.start_date, s.end_date,
-         s.reminder_enabled, s.active AS schedule_active, s.effective_from
+         s.reminder_enabled, s.active AS schedule_active, s.effective_from,
+         EXISTS (SELECT 1 FROM dose_instances d
+                 WHERE d.medication_id = m.id AND d.status IN ('TAKEN', 'SKIPPED')) AS has_history
   FROM medications m
   LEFT JOIN schedule_rules s ON s.medication_id = m.id`;
 
@@ -122,6 +126,7 @@ export function toMedication(row) {
         }
       : null,
     supply: computeSupply(row),
+    canDelete: !row.has_history,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -323,6 +328,33 @@ export async function setMedicationStatus(elder, medicationId, status, actorId) 
       client
     );
     return toMedication(await fetchMedicationRow(elder.id, medicationId, client));
+  });
+}
+
+// For medicines added by mistake. Anything with a recorded dose is refused,
+// because deleting it would erase health history.
+export async function deleteMedication(elder, medicationId, actorId) {
+  return withTransaction(async (client) => {
+    const row = await fetchMedicationRow(elder.id, medicationId, client);
+    if (row.has_history) {
+      throw new HttpError(
+        409,
+        'HAS_HISTORY',
+        'This medicine has doses in your history, so it can be removed but not deleted.'
+      );
+    }
+    await client.query('DELETE FROM medications WHERE id = $1', [medicationId]);
+    await recordAudit(
+      {
+        actorUserId: actorId,
+        action: 'MEDICATION_DELETED',
+        entityType: 'medication',
+        entityId: medicationId,
+        metadata: { name: row.name, strength: row.strength },
+      },
+      client
+    );
+    return { ok: true };
   });
 }
 

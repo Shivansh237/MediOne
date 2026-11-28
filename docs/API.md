@@ -31,7 +31,7 @@ Common codes: `VALIDATION_ERROR` (400, with `details`), `INVALID_CREDENTIALS` an
 
 ## Elder data: `/api/elders/:elderId`
 
-The elder themselves, or a linked caregiver, can call these. Everyone else gets 403.
+The elder can call all of these. A linked caregiver can call the GET ones only: any change from a caregiver gets 403. Everyone else gets 403.
 
 ### Today
 
@@ -43,12 +43,13 @@ The elder themselves, or a linked caregiver, can call these. Everyone else gets 
 
 | Method | Path | Body / query | Notes |
 | --- | --- | --- | --- |
-| GET | `/medications` | `?status=ACTIVE\|PAUSED\|COMPLETED\|ARCHIVED\|all&search=` | Each item includes `schedule` and `supply { dailyUse, daysLeft, refillAlert }`. |
+| GET | `/medications` | `?status=ACTIVE\|PAUSED\|COMPLETED\|ARCHIVED\|all&search=` | Each item includes `schedule`, `supply { dailyUse, daysLeft, refillAlert }` and `canDelete`. |
 | POST | `/medications` | `{ name, strength?, form, doseQuantity, doseUnit, instructions, foodTiming, quantityRemaining?, refillThresholdDays, schedule { times[], daysOfWeek[], startDate?, endDate?, reminderEnabled } }` | `foodTiming`: `any`, `before_food`, `with_food`, `after_food`, `empty_stomach`. `daysOfWeek`: `EVERY_DAY` or `MON`…`SUN`. |
 | GET | `/medications/:id` | — | |
 | PATCH | `/medications/:id` | Any of the fields above; `schedule` is partial. | A schedule change applies from now on; it never back-fills "missed". |
 | PATCH | `/medications/:id/status` | `{ status }` | Pause, finish or archive. Future pending doses are cleared. |
 | POST | `/medications/:id/refill` | `{ quantityAdded }` | Adds to stock. |
+| DELETE | `/medications/:id` | — | Only for medicines added by mistake (`canDelete: true`, meaning no dose was ever marked taken or skipped). Otherwise 409 `HAS_HISTORY`: use status `ARCHIVED` ("Remove" in the app) instead. |
 
 ### Doses
 

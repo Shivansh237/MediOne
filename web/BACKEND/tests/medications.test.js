@@ -70,4 +70,37 @@ describe('medicines', () => {
   it('rejects ids that are not uuids', async () => {
     await elder.agent.get(`${base()}/not-a-uuid`).expect(400);
   });
+
+  it('deletes a medicine added by mistake, but never one with history', async () => {
+    const mistake = await elder.agent.post(base()).send(medicine({ name: 'Typo-cillin' })).expect(201);
+    expect(mistake.body.canDelete).toBe(true);
+    await elder.agent.delete(`${base()}/${mistake.body.id}`).expect(200);
+    await elder.agent.get(`${base()}/${mistake.body.id}`).expect(404);
+
+    const real = await elder.agent.post(base()).send(medicine({ name: 'Losartan' })).expect(201);
+    // One dose already taken, as if logged earlier today.
+    await pool.query(
+      `INSERT INTO dose_instances (medication_id, elder_id, scheduled_for_utc, local_date, local_time, status, logged_at)
+       VALUES ($1, $2, now() - interval '1 hour', current_date, '09:00', 'TAKEN', now())`,
+      [real.body.id, elder.user.id]
+    );
+    const after = await elder.agent.get(`${base()}/${real.body.id}`).expect(200);
+    expect(after.body.canDelete).toBe(false);
+
+    const refused = await elder.agent.delete(`${base()}/${real.body.id}`).expect(409);
+    expect(refused.body.error.code).toBe('HAS_HISTORY');
+  });
+
+  it('lets family look but not change anything', async () => {
+    const family = await makeUser({ role: 'CAREGIVER' });
+    await link(family.user.id, elder.user.id);
+    const { body: list } = await family.agent.get(base()).expect(200);
+    const id = list[0].id;
+
+    await family.agent.post(base()).send(medicine({ name: 'Sneaky' })).expect(403);
+    await family.agent.patch(`${base()}/${id}`).send({ instructions: 'changed' }).expect(403);
+    await family.agent.patch(`${base()}/${id}/status`).send({ status: 'PAUSED' }).expect(403);
+    await family.agent.delete(`${base()}/${id}`).expect(403);
+    await family.agent.post(`/api/elders/${elder.user.id}/doses/sync`).send({ actions: [] }).expect(403);
+  });
 });

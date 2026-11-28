@@ -17,6 +17,7 @@ export const medicationService = {
   create: (elderId, body) => api.post(`${base(elderId)}/medications`, body),
   update: (elderId, id, body) => api.patch(`${base(elderId)}/medications/${id}`, body),
   setStatus: (elderId, id, status) => api.patch(`${base(elderId)}/medications/${id}/status`, { status }),
+  remove: (elderId, id) => api.delete(`${base(elderId)}/medications/${id}`),
   refill: (elderId, id, quantityAdded) =>
     api.post(`${base(elderId)}/medications/${id}/refill`, { quantityAdded }),
 

@@ -23,7 +23,11 @@ const FILTERS = [
 const CONFIRM = {
   PAUSED: { title: "Pause this medicine?", button: "Yes, pause", text: "Reminders stop until you resume it. Only pause if your doctor said so." },
   COMPLETED: { title: "Mark the course as finished?", button: "Yes, finished", text: "Reminders stop. You can start it again later." },
-  ARCHIVED: { title: "Archive this medicine?", button: "Yes, archive", text: "It moves out of your list and reminders stop. Your history is kept." },
+  ARCHIVED: {
+    title: "Remove this medicine?",
+    button: "Yes, remove",
+    text: "Reminders stop and it moves to Archived. Your history stays, so your doctor can still see it.",
+  },
 };
 
 function Schedule() {
@@ -31,6 +35,7 @@ function Schedule() {
   const [search, setSearch] = useState("");
   const [pending, setPending] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [deleting, setDeleting] = useState(null);
   const { user } = useAuth();
   const elderId = useElderId();
   const toast = useToast();
@@ -52,6 +57,22 @@ function Schedule() {
     } finally {
       setBusy(false);
       setPending(null);
+    }
+  };
+
+  const deleteMedicine = async () => {
+    const med = deleting;
+    if (lockOn && !(await confirmIdentity("Confirm to delete a medicine"))) return;
+    setBusy(true);
+    try {
+      await svc.remove(elderId, med.id);
+      await refreshEverything();
+      toast({ message: `${med.name} was deleted.`, tone: "success" });
+    } catch (e) {
+      toast({ message: e.message, tone: "error" });
+    } finally {
+      setBusy(false);
+      setDeleting(null);
     }
   };
 
@@ -120,7 +141,7 @@ function Schedule() {
 
       <div className="med-list">
         {data?.map((med) => (
-          <MedicationCard key={med.id} med={med} onStatus={askStatus} onRefill={refill} />
+          <MedicationCard key={med.id} med={med} onStatus={askStatus} onRefill={refill} onDelete={setDeleting} />
         ))}
       </div>
 
@@ -135,6 +156,21 @@ function Schedule() {
       >
         <p>
           <strong>{pending?.med.name}</strong>: {pending ? CONFIRM[pending.next].text : ""}
+        </p>
+      </Modal>
+
+      <Modal
+        open={Boolean(deleting)}
+        title={`Delete ${deleting?.name ?? ""}?`}
+        confirmLabel="Delete"
+        tone="danger"
+        busy={busy}
+        onConfirm={deleteMedicine}
+        onCancel={() => setDeleting(null)}
+      >
+        <p>
+          Use this only if it was added by mistake. It is removed completely and can't be undone. Nothing has been
+          recorded for it yet, so no history is lost.
         </p>
       </Modal>
     </div>

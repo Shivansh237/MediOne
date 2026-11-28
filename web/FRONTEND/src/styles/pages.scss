@@ -545,6 +545,12 @@
   gap: 8px;
 }
 
+.delete-button {
+  color: var(--bad);
+  border-color: var(--bad);
+  background: transparent;
+}
+
 .refill-form {
   margin-top: 14px;
   display: flex;

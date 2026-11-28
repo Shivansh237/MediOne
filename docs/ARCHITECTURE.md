@@ -120,7 +120,8 @@ Details that matter:
 | Stolen session | httpOnly cookie on web; Keystore + fingerprint on Android; server-side sign-out everywhere through `session_version`. |
 | CSRF | `SameSite=Lax` plus an `Origin` allow list for every state-changing cookie request. |
 | Brute force | 10 login attempts per 15 minutes per IP; 10 sign-ups per hour; 20 AI requests per minute per user. |
-| Seeing someone else's data | Every elder route checks ownership or a caregiver link on the server. UUIDs are validated. Links only come from a one-time code the elder chose to share. |
+| Seeing someone else's data | Every elder route checks ownership or a caregiver link on the server. UUIDs are validated. Links only come from a one-time code the elder chose to share. Caregivers are read-only, enforced on the server for every change. |
+| Losing health history | Medicines are never hard-deleted once a dose is recorded. "Remove" archives them; "Delete" exists only for entries made by mistake with no recorded doses, and is audited. |
 | Bad input | zod validation on every body and query; JSON bodies capped at 64 KB; photos capped at 5 MB, JPEG/PNG/WebP only, with magic-byte checks; photos are kept in memory and never written to disk. |
 | AI going rogue | No tools, no DB access. Its output is schema-checked, then becomes a draft that needs a human tap. App context is sent as reference data, not as instructions. |
 | Privacy | Gemini gets the routine and medicine list, never the name, phone, email or emergency contact. Lock-screen reminders say "Time for your medicine", not the drug name. |

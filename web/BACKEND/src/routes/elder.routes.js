@@ -8,6 +8,7 @@ import { localToday } from '../lib/time.js';
 import {
   createMedication,
   createMedicationSchema,
+  deleteMedication,
   getMedication,
   listMedications,
   listQuerySchema,
@@ -40,6 +41,15 @@ import { createInvite, listFamily, unlink } from '../services/family-service.js'
 // Mounted at /api/elders/:elderId behind requireAuth + requireElderAccess,
 // so req.elder is always the elder whose records are being read or changed.
 const router = Router({ mergeParams: true });
+
+// Family members can look, not touch: everything except reading is the
+// elder's alone.
+router.use((req, res, next) => {
+  if (req.user.role === 'CAREGIVER' && req.method !== 'GET' && req.method !== 'HEAD') {
+    return next(forbidden('Family members can see this, but only the account owner can change it.'));
+  }
+  next();
+});
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const uuid = z.string().uuid();
@@ -74,6 +84,11 @@ router.patch(
     res.json(await setMedicationStatus(req.elder, id, req.valid.body.status, req.user.id));
   }
 );
+
+router.delete('/medications/:medicationId', async (req, res) => {
+  const id = uuid.parse(req.params.medicationId);
+  res.json(await deleteMedication(req.elder, id, req.user.id));
+});
 
 router.post(
   '/medications/:medicationId/refill',
