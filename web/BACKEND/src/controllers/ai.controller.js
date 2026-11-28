@@ -1,4 +1,8 @@
-import { generateAssistantReply } from "../services/ai.service.js";
+
+import {
+  generateAssistantReply,
+} from "../services/ai.service.js";
+
 
 export const chatWithAssistant = async (req, res, next) => {
   try {
@@ -7,7 +11,7 @@ export const chatWithAssistant = async (req, res, next) => {
         ? req.body.message.trim()
         : "";
 
-    // Parse conversation history sent through FormData.
+    // Parse frontend conversation history.
     let history = [];
 
     if (req.body.history) {
@@ -28,27 +32,26 @@ export const chatWithAssistant = async (req, res, next) => {
 
     if (message.length > 3000) {
       return res.status(400).json({
-        message: "Message is too long. Please keep it under 3000 characters.",
+        message: "Message is too long. Keep it under 3000 characters.",
       });
     }
 
-    // A text message or an uploaded prescription is required.
     if (!message && !req.file) {
       return res.status(400).json({
         message: "Please enter a message or upload a prescription.",
       });
     }
 
-    // Delegate the actual Gemini processing to the service.
-    const reply = await generateAssistantReply({
+    // Call AI service.
+    const result = await generateAssistantReply({
       message,
       history,
       file: req.file || null,
     });
 
-    return res.status(200).json({
-      reply,
-    });
+    // Return structured response.
+    // Existing frontend can continue reading result.reply.
+    return res.status(200).json(result);
 
   } catch (error) {
     next(error);

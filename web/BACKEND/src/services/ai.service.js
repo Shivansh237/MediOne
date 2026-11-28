@@ -1,3 +1,4 @@
+
 import {
   getGeminiClient,
   GEMINI_MODEL,
@@ -7,12 +8,16 @@ import {
   MEDICINE_COMPANION_PROMPT,
 } from "../utils/prompts.js";
 
+import {
+  AI_RESPONSE_SCHEMA,
+} from "../utils/aiResponseSchema.js";
+
 
 const MAX_HISTORY_MESSAGES = 10;
 const MAX_MESSAGE_LENGTH = 3000;
 
 
-// Convert frontend conversation history into Gemini format.
+// Prepare conversation history for Gemini.
 const prepareHistory = (history = []) => {
   if (!Array.isArray(history)) {
     return [];
@@ -29,7 +34,6 @@ const prepareHistory = (history = []) => {
     .slice(-MAX_HISTORY_MESSAGES)
     .map((item) => ({
       role: item.role === "assistant" ? "model" : "user",
-
       parts: [
         {
           text: item.content.slice(0, MAX_MESSAGE_LENGTH),
@@ -39,18 +43,60 @@ const prepareHistory = (history = []) => {
 };
 
 
-// Main Gemini service.
+// Validate the parsed model response.
+const validateAIResponse = (data) => {
+  if (
+    !data ||
+    typeof data !== "object" ||
+    typeof data.reply !== "string" ||
+    !Array.isArray(data.medicines) ||
+    !data.scheduleDraft ||
+    !Array.isArray(data.warnings)
+  ) {
+    const error = new Error(
+      "The AI returned an invalid response format."
+    );
+
+    error.status = 502;
+    throw error;
+  }
+
+  // Never let an AI-generated schedule bypass user approval.
+  const requiresApproval =
+    data.scheduleDraft.status !== "not_requested";
+
+  return {
+    ...data,
+
+    scheduleDraft: {
+      ...data.scheduleDraft,
+      userApprovalRequired: requiresApproval,
+    },
+  };
+};
+
+
+// Main AI service.
 export const generateAssistantReply = async ({
   message,
   history = [],
   file = null,
 }) => {
-
   const userMessage = String(message || "").trim();
 
-  // Ensure that the user has provided some input.
+  if (userMessage.length > MAX_MESSAGE_LENGTH) {
+    const error = new Error("Message is too long.");
+    error.status = 400;
+    throw error;
+  }
+
   if (!userMessage && !file) {
-    throw new Error("Please enter a message or upload a prescription.");
+    const error = new Error(
+      "Please enter a message or upload a prescription."
+    );
+
+    error.status = 400;
+    throw error;
   }
 
   const ai = getGeminiClient();
@@ -58,7 +104,7 @@ export const generateAssistantReply = async ({
   const currentMessageParts = [];
 
 
-  // Attach prescription image if provided.
+  // Attach prescription image when provided.
   if (file) {
     currentMessageParts.push({
       inlineData: {
@@ -69,15 +115,15 @@ export const generateAssistantReply = async ({
   }
 
 
-  // Add user's text.
+  // Add current text message.
   currentMessageParts.push({
     text:
       userMessage ||
-      "Please carefully read this prescription and explain the information that is clearly visible.",
+      "Please carefully read this prescription. Extract only information that is clearly visible. Identify uncertain and unreadable fields.",
   });
 
 
-  // Combine previous conversation and current message.
+  // Combine history and current input.
   const contents = [
     ...prepareHistory(history),
 
@@ -88,7 +134,7 @@ export const generateAssistantReply = async ({
   ];
 
 
-  // Send request to Gemini.
+  // Generate structured AI response.
   const response = await ai.models.generateContent({
     model: GEMINI_MODEL,
 
@@ -96,16 +142,41 @@ export const generateAssistantReply = async ({
 
     config: {
       systemInstruction: MEDICINE_COMPANION_PROMPT,
-      maxOutputTokens: 1200,
+
+      responseMimeType: "application/json",
+      responseJsonSchema: AI_RESPONSE_SCHEMA,
+
+      maxOutputTokens: 1800,
     },
   });
 
 
-  const reply = response.text?.trim();
+  const rawText = response.text?.trim();
 
-  if (!reply) {
-    throw new Error("The AI assistant returned an empty response.");
+  if (!rawText) {
+    const error = new Error(
+      "The AI assistant returned an empty response."
+    );
+
+    error.status = 502;
+    throw error;
   }
 
-  return reply;
+
+  // Parse Gemini's JSON output.
+  let parsedResponse;
+
+  try {
+    parsedResponse = JSON.parse(rawText);
+  } catch {
+    const error = new Error(
+      "The AI assistant returned an unreadable response."
+    );
+
+    error.status = 502;
+    throw error;
+  }
+
+
+  return validateAIResponse(parsedResponse);
 };
